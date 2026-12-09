@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3d91">
+<meta name="theme-color" content="#004699">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gestione Lavori">
 <title>Gestione Lavori</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/png" href="icons/logo-96.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{--blu:#0b3d91;--blu2:#1565d8;--bg:#eef2f8;--card:#fff;--txt:#1b2333;--mut:#6b778c;--bor:#d9e0ec;--in:#fff;--soft:#f4f7fc;
 --dafare:#6b778c;--incorso:#1565d8;--pausa:#e08a00;--fatta:#1e9e5a;--rosso:#d33b3b}
@@ -17,9 +17,9 @@
 [data-theme=dark] header{background:linear-gradient(135deg,#0a2a63,#0f4aa6)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:90px}
-header{background:linear-gradient(135deg,#0b3d91,#1565d8);color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header{background:linear-gradient(135deg,#004699,#1565d8);color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .hrow{display:flex;align-items:center;gap:10px}
-.logo{width:38px;height:38px;border-radius:10px;background:#fff;color:#0b3d91;display:grid;place-items:center;font-weight:900;font-size:13px}
+.logo{width:42px;height:42px;border-radius:10px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 h1{font-size:19px;margin:0;line-height:1.1}
 .sub{font-size:11px;opacity:.85;letter-spacing:1px}
 .hbtn{background:rgba(255,255,255,.18);border:0;color:#fff;font-size:19px;width:40px;height:40px;border-radius:10px;flex:none}
@@ -280,7 +280,7 @@ function checkAuto(){
 function header(h){$('hdr').innerHTML=h}
 function renderList(){
   view='list';clearInterval(tick);$('fab').style.display='';$('fabScan').style.display='';
-  header(`<div class="hrow"><div class="logo">OB</div><div><h1>Gestione Lavori</h1><div class="sub">BY OBTEC</div></div><button class="hbtn ml" onclick="renderStat()" title="Statistiche">📈</button><button class="hbtn" onclick="renderRiep()" title="Riepilogo">📊</button><button class="hbtn" onclick="menu()">☰</button></div>`);
+  header(`<div class="hrow"><img class="logo" src="icons/logo-96.png" alt="OBtec"><div><h1>Gestione Lavori</h1><div class="sub">BY OBTEC</div></div><button class="hbtn ml" onclick="renderStat()" title="Statistiche">📈</button><button class="hbtn" onclick="renderRiep()" title="Riepilogo">📊</button><button class="hbtn" onclick="menu()">☰</button></div>`);
   const cnt=k=>db.commesse.filter(c=>c.stato===k).length;
   const chips=[['attive','Attive'],['incorso','In corso'],['dafare','Da fare'],['pausa','In pausa'],['problemi','⚠ Problemi'],['fatta','Completate'],['tutte','Tutte']];
   const oreOggi=db.commesse.reduce((a,c)=>a+c.lavori.filter(l=>l.data===oggi()).reduce((x,l)=>x+(+l.ore||0),0),0)+db.commesse.reduce((a,c)=>a+(c.timer?elapsedMs(c)/3.6e6:0),0);
@@ -555,7 +555,7 @@ async function report(id){
   const c=get(id);toast('Preparo il rapporto…');let fotos=[];try{fotos=await fotoDi(id)}catch(e){}
   const tot=oreTot(c),p=+c.orePreviste;
   $('print').innerHTML=`
-  <div class="ph"><div><h1>Rapporto commessa</h1><div>${esc(c.numero)} – <b>${esc(c.titolo)}</b></div></div><div style="text-align:right;font-weight:900;color:#0b3d91;font-size:16pt">OBTEC<div style="font-size:8pt;font-weight:400;color:#555">Gestione Lavori</div></div></div>
+  <div class="ph"><div><h1>Rapporto commessa</h1><div>${esc(c.numero)} – <b>${esc(c.titolo)}</b></div></div><div style="text-align:center"><img src="icons/logo.png" style="width:20mm;height:20mm"><div style="font-size:8pt;color:#555">Gestione Lavori</div></div></div>
   <h3>Dati commessa</h3><table>
   <tr><th style="width:30%">Cliente</th><td>${esc(c.cliente)||'–'}</td></tr>
   <tr><th>Tecnico</th><td>${esc(S().nome)||'–'}</td></tr>
@@ -575,7 +575,7 @@ async function report(id){
 }
 function stampaRiep(){
   const R=datiRiep(),g=R.giorni;const titolo=rMode==='giorno'?fData(rDate):`${fData(g[0])} – ${fData(g[6])}`;
-  $('print').innerHTML=`<div class="ph"><div><h1>Riepilogo ore</h1><div>${titolo} · ${esc(S().nome)}</div></div><div style="font-weight:900;color:#0b3d91;font-size:16pt">OBTEC</div></div>
+  $('print').innerHTML=`<div class="ph"><div><h1>Riepilogo ore</h1><div>${titolo} · ${esc(S().nome)}</div></div><img src="icons/logo.png" style="width:18mm;height:18mm"></div>
   <h3>Per commessa</h3><table><tr><th>N°</th><th>Commessa</th><th>Ore</th></tr>${Object.entries(R.per).map(([id,h])=>{const c=get(id);return `<tr><td>${esc(c.numero)}</td><td>${esc(c.titolo)}</td><td>${fOre(h)}</td></tr>`}).join('')}<tr><th colspan="2">Totale</th><th>${fOre(R.tot)}</th></tr></table>
   <h3>Dettaglio</h3><table><tr><th>Data</th><th>Orario</th><th>Ore</th><th>Commessa</th><th>Lavoro</th></tr>${R.voci.map(({c,l})=>`<tr><td>${fData(l.data)}</td><td>${l.inizio?l.inizio+'–'+l.fine:''}</td><td>${fOre(l.ore)}</td><td>${esc(c.numero||c.titolo)}</td><td>${esc(l.descrizione)}</td></tr>`).join('')}</table>
   <div class="foot">Generato il ${new Date().toLocaleString('it-IT')} · Gestione Lavori by OBTEC</div>`;
