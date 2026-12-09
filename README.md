@@ -11,4 +11,7 @@ Apri: https://christophe-2019.github.io/Gestione-Lavori/
 - Scansione barcode/QR
 - Riepilogo giorno/settimana con le ore del cartellino di Ore Lavoro
 - Rapporto PDF della commessa
-- Tema scuro, backup, esportazione CSV, funziona anche offline
+- Problemi/anomalie, schemi e PDF allegati, etichette QR da stampare
+- Modelli di commessa, anagrafica materiali (import da Inventario)
+- Statistiche mensili, avvisi consegne e promemoria nel calendario
+- Dettatura vocale, tema scuro, backup (anche condiviso), CSV, offline

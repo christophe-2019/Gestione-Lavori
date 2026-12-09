@@ -107,6 +107,20 @@ textarea{min-height:80px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;z-index:40;pointer-events:none;text-align:center;max-width:90%}
 .toast.show{opacity:1}
 footer{text-align:center;font-size:11px;color:var(--mut);margin-top:20px}
+.alert{background:var(--card);border-left:5px solid var(--pausa);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.alert.r{border-color:var(--rosso)}.alert.b{border-color:var(--blu2)}
+.alert span{flex:1}.alert button{flex:none}
+.tarea{position:relative}.tarea textarea{padding-right:52px}
+.mic{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);font-size:18px}
+.mic.on{background:var(--rosso);color:#fff;animation:bl 1s infinite}
+.prob{border-left:5px solid var(--rosso)}.prob.ok{border-color:var(--fatta);opacity:.7}
+.prob img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
+.cols{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:10px}
+.cols div{flex:1;background:var(--blu2);border-radius:3px 3px 0 0;min-height:2px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpis .box{margin:0;padding:12px}.kpis b{font-size:22px;display:block}
+.qrprev{display:flex;gap:14px;align-items:center;background:#fff;color:#000;border-radius:12px;padding:12px;border:1px dashed #999}
+.qrprev svg,.qrprev img{width:110px;height:110px;flex:none}
 #print{display:none}
 @media print{
   body{background:#fff;color:#000;padding:0}
@@ -124,6 +138,12 @@ footer{text-align:center;font-size:11px;color:var(--mut);margin-top:20px}
   #print .firma{margin-top:30px;display:flex;justify-content:space-between}
   #print .firma div{width:45%;border-top:1px solid #000;padding-top:4px;font-size:9pt}
   @page{margin:14mm}
+  #print .labels{display:flex;flex-wrap:wrap;gap:4mm}
+  #print .lab{width:85mm;height:45mm;border:1px dashed #888;display:flex;gap:3mm;align-items:center;padding:3mm;box-sizing:border-box;page-break-inside:avoid;overflow:hidden}
+  #print .lab svg,#print .lab img{width:36mm;height:36mm;flex:none}
+  #print .lab .n{font-size:14pt;font-weight:900;color:#0b3d91}
+  #print .lab .t{font-size:10pt;font-weight:700;margin:1mm 0}
+  #print .lab .c{font-size:8pt;color:#444}
 }
 </style>
 </head>
@@ -138,6 +158,8 @@ footer{text-align:center;font-size:11px;color:var(--mut);margin-top:20px}
 <input type="file" id="fileIn" accept=".json" hidden>
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="galIn" accept="image/*" multiple hidden>
+<input type="file" id="docIn" accept="application/pdf,image/*,.dwg,.dxf,.xlsx,.xls,.docx,.txt" multiple hidden>
+<input type="file" id="catIn" accept=".csv,.json,.txt" hidden>
 
 <script>
 /* ================= DATI ================= */
@@ -146,14 +168,14 @@ const STATI={dafare:{t:'Da fare',c:'var(--dafare)'},incorso:{t:'In corso',c:'var
 const FASI_STD=['Preparazione materiale','Montaggio','Cablaggio','Collaudo','Consegna'];
 function oreLavoroDB(){try{return JSON.parse(localStorage.getItem(ORE_KEY))}catch(e){return null}}
 const OL=oreLavoroDB();
-const DEF={fineTurno:(OL&&OL.settings&&OL.settings.stdOut)||'16:30',pausaIn:'',pausaFin:'',autoStop:true,tema:'auto',nome:'ASSI CHRISTOPHE'};
+const DEF={fineTurno:(OL&&OL.settings&&OL.settings.stdOut)||'16:30',pausaIn:'',pausaFin:'',autoStop:true,tema:'auto',nome:'ASSI CHRISTOPHE',giorniAvviso:2,lastBackup:null,backupGiorni:7};
 let db=load(), view='list', curId=null, filtro='attive', cerca='', tab='lavori', tick=null;
 let rMode='giorno', rDate=null;
 
 function load(){
   let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  d=d||{commesse:[]};d.commesse=d.commesse||[];d.settings={...DEF,...(d.settings||{})};
-  d.commesse.forEach(c=>{c.lavori=c.lavori||[];c.materiali=c.materiali||[];c.checklist=c.checklist||[];c.codice=c.codice||'';if(c.orePreviste==null)c.orePreviste='';c.nFoto=c.nFoto||0});
+  d=d||{commesse:[]};d.commesse=d.commesse||[];d.settings={...DEF,...(d.settings||{})};d.modelli=d.modelli||[];d.catalogo=d.catalogo||{};
+  d.commesse.forEach(c=>{c.lavori=c.lavori||[];c.materiali=c.materiali||[];c.checklist=c.checklist||[];c.problemi=c.problemi||[];c.codice=c.codice||'';if(c.orePreviste==null)c.orePreviste='';c.nFoto=c.nFoto||0;c.nDoc=c.nDoc||0});
   return d;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Errore salvataggio!')}}
@@ -182,21 +204,47 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyThem
 
 /* ================= FOTO (IndexedDB) ================= */
 let _idb;
-function idb(){return _idb||(_idb=new Promise((res,rej)=>{const r=indexedDB.open('gestioneLavoriFoto',1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore('foto',{keyPath:'id'});s.createIndex('cid','cid')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
-async function fotoTx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('foto',mode);const st=tx.objectStore('foto');const out=fn(st);tx.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);tx.onerror=()=>rej(tx.error)})}
+function idb(){return _idb||(_idb=new Promise((res,rej)=>{const r=indexedDB.open('gestioneLavoriFoto',2);r.onupgradeneeded=()=>{const db_=r.result;for(const n of ['foto','doc'])if(!db_.objectStoreNames.contains(n))db_.createObjectStore(n,{keyPath:'id'}).createIndex('cid','cid')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function storeTx(name,mode,fn){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction(name,mode);const st=tx.objectStore(name);const out=fn(st);tx.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);tx.onerror=()=>rej(tx.error)})}
+const fotoTx=(mode,fn)=>storeTx('foto',mode,fn);
+const docDi=cid=>storeTx('doc','readonly',st=>st.index('cid').getAll(cid)).then(a=>(a||[]).sort((x,y)=>x.ts-y.ts));
+const docTutti=()=>storeTx('doc','readonly',st=>st.getAll());
+const docPut=f=>storeTx('doc','readwrite',st=>{st.put(f)});
+const docDel=id=>storeTx('doc','readwrite',st=>{st.delete(id)});
 const fotoDi=cid=>fotoTx('readonly',st=>st.index('cid').getAll(cid)).then(a=>(a||[]).sort((x,y)=>x.ts-y.ts));
 const fotoTutte=()=>fotoTx('readonly',st=>st.getAll());
 const fotoPut=f=>fotoTx('readwrite',st=>{st.put(f)});
 const fotoDel=id=>fotoTx('readwrite',st=>{st.delete(id)});
-async function fotoDelC(cid){const a=await fotoDi(cid);for(const f of a)await fotoDel(f.id)}
+async function fotoDelC(cid){const a=await fotoDi(cid);for(const f of a)await fotoDel(f.id);const d=await docDi(cid);for(const f of d)await docDel(f.id)}
 function comprimi(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1400;let w=im.width,h=im.height;if(Math.max(w,h)>M){const k=M/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);res(cv.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+let fotoProb=null; // se valorizzato, la foto va al problema
 async function aggiungiFoto(files){
-  const c=get(curId);if(!c||!files.length)return;toast('Salvo le foto…');
-  for(const f of files){try{const data=await comprimi(f);await fotoPut({id:uid(),cid:c.id,data,ts:Date.now(),nota:''});c.nFoto=(c.nFoto||0)+1}catch(e){toast('Foto non leggibile')}}
-  save();toast('Foto salvate');if(view==='detail'&&tab==='foto')renderDetail();
+  const c=get(curId);const pid=fotoProb;fotoProb=null;if(!c||!files.length)return;toast('Salvo le foto…');
+  for(const f of files){try{const data=await comprimi(f);const id=uid();await fotoPut({id,cid:c.id,data,ts:Date.now(),nota:pid?'Problema':'',probId:pid||null});c.nFoto=(c.nFoto||0)+1;
+    if(pid){const p=c.problemi.find(x=>x.id===pid);if(p){p.foto=p.foto||[];p.foto.push(id)}}}catch(e){toast('Foto non leggibile')}}
+  save();toast('Foto salvate');if(view==='detail')renderDetail();
 }
+function fotoPer(pid,gal){fotoProb=pid;$(gal?'galIn':'camIn').click()}
 $('camIn').onchange=e=>{aggiungiFoto([...e.target.files]);e.target.value=''};
 $('galIn').onchange=e=>{aggiungiFoto([...e.target.files]);e.target.value=''};
+
+/* ================= SCHEMI / DOCUMENTI ================= */
+function leggiURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+async function aggiungiDoc(files){
+  const c=get(curId);if(!c||!files.length)return;toast('Salvo i file…');
+  for(const f of files){try{if(f.size>25e6){toast(f.name+' è troppo grande (max 25 MB)');continue}
+    const data=f.type.startsWith('image/')?await comprimi(f):await leggiURL(f);
+    await docPut({id:uid(),cid:c.id,nome:f.name,tipo:f.type||'',size:f.size,data,ts:Date.now()});c.nDoc=(c.nDoc||0)+1}catch(e){toast('File non leggibile')}}
+  save();toast('File salvati');renderDetail();
+}
+$('docIn').onchange=e=>{aggiungiDoc([...e.target.files]);e.target.value=''};
+async function apriDoc(id){
+  const a=await docDi(curId);const f=a.find(x=>x.id===id);if(!f)return;
+  const blob=await (await fetch(f.data)).blob();const url=URL.createObjectURL(blob);
+  const w=window.open(url,'_blank');if(!w){const a2=document.createElement('a');a2.href=url;a2.download=f.nome;a2.click()}
+}
+async function delDoc(id){if(!confirm('Eliminare questo file?'))return;await docDel(id);const c=get(curId);c.nDoc=Math.max(0,(c.nDoc||1)-1);save();renderDetail()}
+const fSize=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1e3)+' KB';
 async function apriFoto(id){
   const a=await fotoDi(curId);const f=a.find(x=>x.id===id);if(!f)return;
   modal(`<div class="viewer"><img src="${f.data}"><label>Nota foto</label><input id="fNota" value="${esc(f.nota)}" placeholder="Es. morsettiera X1 prima del collaudo">
@@ -232,12 +280,13 @@ function checkAuto(){
 function header(h){$('hdr').innerHTML=h}
 function renderList(){
   view='list';clearInterval(tick);$('fab').style.display='';$('fabScan').style.display='';
-  header(`<div class="hrow"><div class="logo">OB</div><div><h1>Gestione Lavori</h1><div class="sub">BY OBTEC</div></div><button class="hbtn ml" onclick="renderRiep()" title="Riepilogo">📊</button><button class="hbtn" onclick="menu()">☰</button></div>`);
+  header(`<div class="hrow"><div class="logo">OB</div><div><h1>Gestione Lavori</h1><div class="sub">BY OBTEC</div></div><button class="hbtn ml" onclick="renderStat()" title="Statistiche">📈</button><button class="hbtn" onclick="renderRiep()" title="Riepilogo">📊</button><button class="hbtn" onclick="menu()">☰</button></div>`);
   const cnt=k=>db.commesse.filter(c=>c.stato===k).length;
-  const chips=[['attive','Attive'],['incorso','In corso'],['dafare','Da fare'],['pausa','In pausa'],['fatta','Completate'],['tutte','Tutte']];
+  const chips=[['attive','Attive'],['incorso','In corso'],['dafare','Da fare'],['pausa','In pausa'],['problemi','⚠ Problemi'],['fatta','Completate'],['tutte','Tutte']];
   const oreOggi=db.commesse.reduce((a,c)=>a+c.lavori.filter(l=>l.data===oggi()).reduce((x,l)=>x+(+l.ore||0),0),0)+db.commesse.reduce((a,c)=>a+(c.timer?elapsedMs(c)/3.6e6:0),0);
   $('main').innerHTML=`
   <div class="stats">${Object.entries(STATI).map(([k,s])=>`<div class="stat" style="--c:${s.c}"><b>${cnt(k)}</b><span>${s.t}</span></div>`).join('')}</div>
+  ${avvisi()}
   <div class="today" onclick="renderRiep()"><span>📅 Oggi sulle commesse: <b>${fOre(oreOggi)}</b></span><span style="color:var(--blu);font-weight:700">Riepilogo ›</span></div>
   <input class="search" placeholder="🔍 Cerca n° commessa, cliente, lavoro…" value="${esc(cerca)}" oninput="cerca=this.value;drawCards()">
   <div class="chips">${chips.map(([k,t])=>`<button class="chip ${filtro===k?'on':''}" onclick="filtro='${k}';renderList()">${t}</button>`).join('')}</div>
@@ -245,10 +294,22 @@ function renderList(){
   drawCards();
   if(db.commesse.some(c=>c.timer))tick=setInterval(()=>{if(checkAuto())return renderList();document.querySelectorAll('[data-live]').forEach(e=>e.textContent='⏱ '+clockStr(get(e.dataset.live)))},1000);
 }
+const probAperti=c=>c.problemi.filter(p=>!p.risolto).length;
+function giorniA(k){return Math.round((parseD(k)-parseD(oggi()))/86400000)}
+function avvisi(){
+  const out=[],s=S();
+  db.commesse.filter(c=>c.stato!=='fatta'&&c.scadenza).forEach(c=>{const g=giorniA(c.scadenza);
+    if(g<0)out.push(['r',`⏰ <b>${esc(c.numero||c.titolo)}</b> consegna scaduta da ${-g} giorn${g===-1?'o':'i'}`,c.id]);
+    else if(g<=(+s.giorniAvviso||0))out.push(['',`⏰ <b>${esc(c.numero||c.titolo)}</b> consegna ${g===0?'<b>oggi</b>':g===1?'<b>domani</b>':'tra '+g+' giorni'}`,c.id])});
+  db.commesse.filter(c=>c.timer&&elapsedMs(c)>4*3.6e6).forEach(c=>out.push(['r',`⏱ Timer acceso su <b>${esc(c.numero||c.titolo)}</b> da ${fOre(elapsedMs(c)/3.6e6)}: l'hai dimenticato?`,c.id]));
+  const lb=s.lastBackup,gb=+s.backupGiorni||0;
+  if(gb&&db.commesse.length&&(!lb||(Date.now()-lb)>gb*86400000))out.push(['b',`💾 ${lb?'Ultimo backup '+Math.floor((Date.now()-lb)/86400000)+' giorni fa':'Non hai ancora fatto un backup'}`,'__bk']);
+  return out.map(([k,t,id])=>`<div class="alert ${k}" onclick="${id==='__bk'?'backup()':`openC('${id}')`}"><span>${t}</span>${id==='__bk'?'<button class="btn s">Salva</button>':'›'}</div>`).join('');
+}
 function barra(c){const p=+c.orePreviste;if(!(p>0))return'';const r=oreTot(c)+(c.timer?elapsedMs(c)/3.6e6:0);const pc=r/p*100;return `<div class="bar"><i class="${pc>100?'over':pc>85?'warn':''}" style="width:${Math.min(100,pc)}%"></i></div>`}
 function drawCards(){
   const el=$('cards');if(!el)return;const q=cerca.toLowerCase();
-  let lista=db.commesse.filter(c=>(filtro==='tutte'||(filtro==='attive'?c.stato!=='fatta':c.stato===filtro))&&(!q||[c.numero,c.cliente,c.titolo,c.descrizione,c.codice].join(' ').toLowerCase().includes(q)));
+  let lista=db.commesse.filter(c=>(filtro==='tutte'||(filtro==='problemi'?probAperti(c)>0:filtro==='attive'?c.stato!=='fatta':c.stato===filtro))&&(!q||[c.numero,c.cliente,c.titolo,c.descrizione,c.codice].join(' ').toLowerCase().includes(q)));
   const ord={incorso:0,pausa:1,dafare:2,fatta:3};
   lista.sort((a,b)=>(b.timer?1:0)-(a.timer?1:0)||ord[a.stato]-ord[b.stato]||(a.priorita==='alta'?0:1)-(b.priorita==='alta'?0:1)||(a.scadenza||'9').localeCompare(b.scadenza||'9'));
   if(!lista.length){el.innerHTML=`<div class="empty">${db.commesse.length?'Nessuna commessa trovata':'Nessuna commessa ancora.<br>Tocca <b>+</b> per aggiungerne una<br>o <b>📷</b> per scansionare il foglio commessa.'}</div>`;return}
@@ -256,7 +317,7 @@ function drawCards(){
   el.innerHTML=lista.map(c=>{const s=STATI[c.stato];const scad=c.scadenza&&c.stato!=='fatta'&&c.scadenza<o;const ck=c.checklist.length;
     return `<div class="card" style="--c:${s.c}" onclick="openC('${c.id}')">
     <div class="ctop"><div><div class="num">${esc(c.numero)||'—'}</div><div class="tit">${esc(c.titolo)}</div></div><span class="badge" style="--c:${s.c}">${s.t}</span></div>
-    <div class="meta">${c.cliente?`<span>🏭 ${esc(c.cliente)}</span>`:''}<span>⏱ ${fOre(oreTot(c))}${+c.orePreviste>0?' / '+fOre(+c.orePreviste):''}</span>${ck?`<span>☑ ${c.checklist.filter(x=>x.ok).length}/${ck}</span>`:''}${c.nFoto?`<span>📷 ${c.nFoto}</span>`:''}${c.scadenza?`<span style="${scad?'color:var(--rosso);font-weight:700':''}">📅 ${fData(c.scadenza)}${scad?' (scaduta)':''}</span>`:''}${c.priorita==='alta'?'<span style="color:var(--rosso);font-weight:700">⚠ Urgente</span>':''}${c.timer?`<span class="live" data-live="${c.id}">⏱ ${clockStr(c)}</span>`:''}</div>${barra(c)}</div>`}).join('');
+    <div class="meta">${c.cliente?`<span>🏭 ${esc(c.cliente)}</span>`:''}<span>⏱ ${fOre(oreTot(c))}${+c.orePreviste>0?' / '+fOre(+c.orePreviste):''}</span>${ck?`<span>☑ ${c.checklist.filter(x=>x.ok).length}/${ck}</span>`:''}${c.nFoto?`<span>📷 ${c.nFoto}</span>`:''}${c.nDoc?`<span>📎 ${c.nDoc}</span>`:''}${probAperti(c)?`<span style="color:var(--rosso);font-weight:700">🔴 ${probAperti(c)} problem${probAperti(c)>1?'i':'a'}</span>`:''}${c.scadenza?`<span style="${scad?'color:var(--rosso);font-weight:700':''}">📅 ${fData(c.scadenza)}${scad?' (scaduta)':''}</span>`:''}${c.priorita==='alta'?'<span style="color:var(--rosso);font-weight:700">⚠ Urgente</span>':''}${c.timer?`<span class="live" data-live="${c.id}">⏱ ${clockStr(c)}</span>`:''}</div>${barra(c)}</div>`}).join('');
 }
 
 /* ================= DETTAGLIO ================= */
@@ -264,8 +325,9 @@ function openC(id){curId=id;tab='lavori';renderDetail();scrollTo(0,0)}
 async function renderDetail(){
   view='detail';clearInterval(tick);$('fab').style.display='none';$('fabScan').style.display='none';
   const c=get(curId);if(!c)return renderList();
-  header(`<button class="back" onclick="renderList()">‹ Commesse</button><div class="hrow"><div style="min-width:0"><div class="sub">${esc(c.numero)||'SENZA NUMERO'}${c.cliente?' · '+esc(c.cliente):''}</div><h1>${esc(c.titolo)}</h1></div><button class="hbtn ml" onclick="report('${c.id}')" title="Rapporto PDF">📄</button><button class="hbtn" onclick="formC('${c.id}')">✎</button></div>`);
-  const tl={lavori:'🛠 Lavori',fasi:'☑ Fasi',materiali:'📦 Mat.',foto:'📷 Foto',info:'ℹ️ Info'};
+  header(`<button class="back" onclick="renderList()">‹ Commesse</button><div class="hrow"><div style="min-width:0"><div class="sub">${esc(c.numero)||'SENZA NUMERO'}${c.cliente?' · '+esc(c.cliente):''}</div><h1>${esc(c.titolo)}</h1></div><button class="hbtn ml" onclick="etichetta(['${c.id}'])" title="Etichetta QR">🏷</button><button class="hbtn" onclick="report('${c.id}')" title="Rapporto PDF">📄</button><button class="hbtn" onclick="formC('${c.id}')">✎</button></div>`);
+  const pa=probAperti(c);
+  const tl={lavori:'🛠 Lavori',fasi:'☑ Fasi',problemi:'⚠ Problemi'+(pa?' '+pa:''),materiali:'📦 Mat.',foto:'📷 Foto',schemi:'📎 Schemi',info:'ℹ️ Info'};
   let body='';
   if(tab==='lavori'){
     body=`<button class="btn o full" onclick="formL()">+ Aggiungi lavoro a mano</button><div class="tot" style="margin-top:10px">Totale: ${fOre(oreTot(c))}</div>`+
@@ -278,14 +340,24 @@ async function renderDetail(){
   }else if(tab==='materiali'){
     body=`<button class="btn o full" onclick="formM()">+ Aggiungi materiale</button><div style="height:10px"></div>`+
     (c.materiali.map(m=>`<div class="item"><div class="x"><b>${esc(m.nome)}</b><br><small>${esc(m.qta)} ${esc(m.um)}${m.codice?' · Cod. '+esc(m.codice):''}</small></div><button class="ib r" onclick="delM('${m.id}')">🗑</button></div>`).join('')||'<div class="empty">Nessun materiale</div>');
+  }else if(tab==='problemi'){
+    const ord=[...c.problemi].sort((a,b)=>(a.risolto?1:0)-(b.risolto?1:0)||b.ts-a.ts);
+    body=`<button class="btn r full" onclick="formP()">+ Segnala problema / pezzo mancante</button><div style="height:10px"></div>`+
+    (ord.map(p=>`<div class="item prob ${p.risolto?'ok':''}"><div class="x"><b>${p.risolto?'✅ Risolto':p.tipo==='mancante'?'📦 Manca materiale':p.tipo==='attesa'?'⏳ In attesa':'🔴 Guasto / anomalia'}</b> <small>${fData(dKey(new Date(p.ts)))}</small><div style="white-space:pre-wrap">${esc(p.testo)}</div>${p.risolto&&p.soluzione?`<small>Soluzione: ${esc(p.soluzione)}</small>`:''}
+     <div class="row" style="margin-top:8px"><button class="btn o s" onclick="fotoPer('${p.id}')">📷 Foto</button>${p.risolto?`<button class="btn o s" onclick="riapriP('${p.id}')">↺ Riapri</button>`:`<button class="btn g s" onclick="risolviP('${p.id}')">✓ Risolto</button>`}<button class="btn o s" onclick="delP('${p.id}')">🗑</button></div></div><div id="pf_${p.id}"></div></div>`).join('')||'<div class="empty">Nessun problema segnalato 👍</div>');
+  }else if(tab==='schemi'){
+    body=`<button class="btn full" onclick="$('docIn').click()">📎 Allega schema / PDF / disegno</button><p class="note">Schemi elettrici, disegni, liste cavi… restano salvati sul telefono e li apri anche senza rete.</p><div id="docList"><div class="note">Carico…</div></div>`;
   }else if(tab==='foto'){
     body=`<div class="row" style="margin-bottom:10px"><button class="btn" onclick="$('camIn').click()">📷 Scatta</button><button class="btn o" onclick="$('galIn').click()">🖼 Galleria</button></div><div class="fotos" id="fotoGrid"><div class="note">Carico…</div></div>`;
   }else{
     const p=+c.orePreviste,r=oreTot(c);
     body=`<div class="box info">${c.codice?`<p>🏷 <b>Codice/QR:</b> ${esc(c.codice)}</p>`:''}<p>📅 <b>Aperta:</b> ${fData(c.creata)}</p>${c.scadenza?`<p>⏰ <b>Consegna:</b> ${fData(c.scadenza)}</p>`:''}<p>🔺 <b>Priorità:</b> ${c.priorita==='alta'?'Urgente':'Normale'}</p>${c.chiusa?`<p>✅ <b>Completata:</b> ${fData(c.chiusa)}</p>`:''}
     ${c.descrizione?`<p style="margin-top:10px;white-space:pre-wrap">${esc(c.descrizione)}</p>`:''}</div>
-    <label>Note</label><textarea id="note" placeholder="Appunti, misure, problemi trovati…" onchange="get(curId).note=this.value;save();toast('Note salvate')">${esc(c.note)}</textarea>
+    <label>Note</label><div class="tarea"><textarea id="note" placeholder="Appunti, misure, problemi trovati…" onchange="get(curId).note=this.value;save();toast('Note salvate')">${esc(c.note)}</textarea>${micBtn('note')}</div>
     <div style="height:10px"></div><button class="btn o full" onclick="report('${c.id}')">📄 Rapporto PDF / stampa</button>
+    <div style="height:8px"></div><button class="btn o full" onclick="etichetta(['${c.id}'])">🏷 Etichetta QR da stampare</button>
+    <div style="height:8px"></div><button class="btn o full" onclick="promemoria('${c.id}')">📅 Promemoria consegna nel calendario</button>
+    <div style="height:8px"></div><button class="btn o full" onclick="salvaModello('${c.id}')">⭐ Salva come modello</button>
     <div style="height:8px"></div><button class="btn r full" onclick="delC()">🗑 Elimina commessa</button>`;
   }
   const p=+c.orePreviste,r=oreTot(c)+elapsedMs(c)/3.6e6;
@@ -298,6 +370,8 @@ async function renderDetail(){
   <div class="tabs">${Object.entries(tl).map(([k,t])=>`<button class="tab ${tab===k?'on':''}" onclick="tab='${k}';renderDetail()">${t}${k==='foto'&&c.nFoto?' '+c.nFoto:''}</button>`).join('')}</div>
   ${body}`;
   if(c.timer)tick=setInterval(()=>{if(checkAuto())return renderDetail();const e=$('clock');if(e)e.textContent=clockStr(c);const t=$('tstat');if(t)t.innerHTML=timerInfo(c)},1000);
+  if(tab==='problemi'){const a=await fotoDi(c.id);c.problemi.forEach(p=>{const el=$('pf_'+p.id);if(!el)return;const fs=a.filter(f=>f.probId===p.id);el.innerHTML=fs.map(f=>`<img src="${f.data}" onclick="apriFoto('${f.id}')" style="margin-bottom:4px">`).join('')})}
+  if(tab==='schemi'){const a=await docDi(c.id);if(c.nDoc!==a.length){c.nDoc=a.length;save()}const el=$('docList');if(el)el.innerHTML=a.length?a.map(d=>`<div class="item"><div class="x" onclick="apriDoc('${d.id}')" style="cursor:pointer"><b>${/pdf/.test(d.tipo)?'📕':/image/.test(d.tipo)?'🖼':'📄'} ${esc(d.nome)}</b><br><small>${fSize(d.size)} · ${fData(dKey(new Date(d.ts)))} · tocca per aprire</small></div><button class="ib r" onclick="delDoc('${d.id}')">🗑</button></div>`).join(''):'<div class="empty">Nessun file allegato</div>'}
   if(tab==='foto'){const a=await fotoDi(c.id);if(c.nFoto!==a.length){c.nFoto=a.length;save()}const g=$('fotoGrid');if(g)g.innerHTML=a.length?a.map(f=>`<img src="${f.data}" onclick="apriFoto('${f.id}')" alt="">`).join(''):'<div class="note" style="grid-column:1/-1;text-align:center;padding:24px">Nessuna foto. Scatta prima e dopo il lavoro!</div>'}
 }
 function timerInfo(c){
@@ -316,7 +390,7 @@ function startT(){
 function stopT(){
   const c=get(curId);if(!c.timer)return;
   modal(`<h2>Cosa hai fatto?</h2><p class="note" style="margin:0">Tempo: <b>${clockStr(c)}</b></p>
-  <label>Descrizione lavoro svolto</label><textarea id="fD" placeholder="Es. cablaggio quadro, montaggio canaline…"></textarea>
+  <label>Descrizione lavoro svolto</label><div class="tarea"><textarea id="fD" placeholder="Es. cablaggio quadro, montaggio canaline… (🎤 per dettare)"></textarea>${micBtn('fD')}</div>
   <div class="mact"><button class="btn o" onclick="closeM()">Continua</button><button class="btn g" onclick="chiudiTimer(get(curId),$('fD').value);closeM();renderDetail();toast('Lavoro salvato')">Salva</button></div>`);
   setTimeout(()=>$('fD').focus(),100);
 }
@@ -329,12 +403,13 @@ function delFase(id){const c=get(curId);c.checklist=c.checklist.filter(x=>x.id!=
 
 /* ================= FORM ================= */
 function modal(h){$('modal').innerHTML=h;$('ov').classList.add('show')}
-function closeM(){stopScan();$('ov').classList.remove('show')}
+function closeM(){stopScan();stopMic();$('ov').classList.remove('show')}
 $('ov').onclick=e=>{if(e.target.id==='ov')closeM()};
 
 function formC(id,pre){
   const c=id?get(id):{numero:pre||'',codice:pre||'',cliente:'',titolo:'',descrizione:'',scadenza:'',priorita:'normale',orePreviste:''};
   modal(`<h2>${id?'Modifica':'Nuova'} commessa</h2>
+  ${!id&&db.modelli.length?`<label>⭐ Parti da un modello</label><select id="fMod" onchange="usaModello(this.value)"><option value="">— Nessun modello —</option>${db.modelli.map(m=>`<option value="${m.id}">${esc(m.nome)}</option>`).join('')}</select>`:''}
   <label>N° commessa</label><div class="inl"><input id="fN" value="${esc(c.numero)}" placeholder="Es. C-2026-145"><button class="btn o" onclick="scan(v=>{$('fN').value=v;$('fK').value=v},true)">📷</button></div>
   <label>Titolo / lavoro *</label><input id="fT" value="${esc(c.titolo)}" placeholder="Es. Quadro elettrico linea 3">
   <label>Cliente</label><input id="fC" value="${esc(c.cliente)}">
@@ -342,13 +417,16 @@ function formC(id,pre){
   <div><label>Ore previste</label><input type="number" step="0.5" min="0" id="fO" value="${esc(c.orePreviste)}" placeholder="Es. 16"></div></div>
   <div class="row"><div><label>Priorità</label><select id="fP"><option value="normale">Normale</option><option value="alta" ${c.priorita==='alta'?'selected':''}>Urgente</option></select></div>
   <div><label>Codice barcode/QR</label><input id="fK" value="${esc(c.codice)}"></div></div>
-  <label>Descrizione</label><textarea id="fDe" placeholder="Dettagli della commessa, disegni, riferimenti…">${esc(c.descrizione)}</textarea>
+  <label>Descrizione</label><div class="tarea"><textarea id="fDe" placeholder="Dettagli della commessa, disegni, riferimenti…">${esc(c.descrizione)}</textarea>${micBtn('fDe')}</div>
   <div class="mact"><button class="btn o" onclick="closeM()">Annulla</button><button class="btn" onclick="saveC('${id||''}')">Salva</button></div>`);
 }
 function saveC(id){
   const t=$('fT').value.trim();if(!t){toast('Inserisci il titolo');return}
   const v={numero:$('fN').value.trim(),titolo:t,cliente:$('fC').value.trim(),scadenza:$('fS').value,priorita:$('fP').value,descrizione:$('fDe').value,orePreviste:$('fO').value,codice:$('fK').value.trim()};
-  if(id){Object.assign(get(id),v)}else{const n={id:uid(),...v,stato:'dafare',creata:oggi(),lavori:[],materiali:[],checklist:[],note:'',timer:null,nFoto:0};db.commesse.push(n);curId=n.id;tab='lavori'}
+  if(id){Object.assign(get(id),v)}else{const n={id:uid(),...v,stato:'dafare',creata:oggi(),lavori:[],materiali:[],checklist:[],problemi:[],note:'',timer:null,nFoto:0,nDoc:0};
+    const m=$('fMod')&&db.modelli.find(x=>x.id===$('fMod').value);
+    if(m){n.checklist=m.fasi.map(t=>({id:uid(),t,ok:false}));n.materiali=m.materiali.map(x=>({...x,id:uid()}))}
+    db.commesse.push(n);curId=n.id;tab='lavori'}
   save();closeM();renderDetail();toast('Commessa salvata');
 }
 async function delC(){const c=get(curId);if(!confirm(`Eliminare la commessa "${c.titolo}" con lavori e foto?`))return;db.commesse=db.commesse.filter(x=>x.id!==curId);save();try{await fotoDelC(c.id)}catch(e){}renderList();toast('Eliminata')}
@@ -359,7 +437,7 @@ function formL(lid){
   <label>Data</label><input type="date" id="lD" value="${l.data}">
   <div class="row"><div><label>Inizio</label><input type="time" id="lI" value="${l.inizio}" oninput="calcO()"></div><div><label>Fine</label><input type="time" id="lF" value="${l.fine}" oninput="calcO()"></div></div>
   <label>Ore (calcolate o a mano, es. 1.5)</label><input type="number" step="0.25" min="0" id="lO" value="${l.ore}">
-  <label>Cosa hai fatto</label><textarea id="lT">${esc(l.descrizione)}</textarea>
+  <label>Cosa hai fatto</label><div class="tarea"><textarea id="lT">${esc(l.descrizione)}</textarea>${micBtn('lT')}</div>
   <div class="mact">${lid?`<button class="btn r" onclick="delL('${lid}')">🗑</button>`:''}<button class="btn o" onclick="closeM()">Annulla</button><button class="btn" onclick="saveL('${lid||''}')">Salva</button></div>`);
 }
 function calcO(){const i=$('lI').value,f=$('lF').value;if(!i||!f)return;const d=parseD($('lD').value||oggi()).getTime();const a=d+toMin(i)*60000;let b=d+toMin(f)*60000;if(b<a)b+=86400000;const ms=b-a-pausaOverlap(a,b);$('lO').value=Math.round(ms/36000)/100}
@@ -373,13 +451,16 @@ function delL(lid){if(!confirm('Eliminare questo lavoro?'))return;const c=get(cu
 
 function formM(pre){
   modal(`<h2>Aggiungi materiale</h2>
-  <label>Codice</label><div class="inl"><input id="mC" value="${esc(pre||'')}" placeholder="Scansiona o scrivi"><button class="btn o" onclick="scan(v=>{$('mC').value=v},true)">📷</button></div>
-  <label>Materiale *</label><input id="mN" placeholder="Es. Cavo FG16 3x2.5">
+  <label>Codice</label><div class="inl"><input id="mC" value="${esc(pre||'')}" placeholder="Scansiona o scrivi" oninput="daCatalogo()"><button class="btn o" onclick="scan(v=>{$('mC').value=v;daCatalogo()},true)">📷</button></div>
+  <label>Materiale *</label><input id="mN" placeholder="Es. Cavo FG16 3x2.5" list="catList"><datalist id="catList">${[...new Set(Object.values(db.catalogo).map(x=>x.nome))].slice(0,300).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="note" id="catMsg"></div>
   <div class="row"><div><label>Quantità</label><input type="number" step="any" id="mQ" value="1"></div>
   <div><label>Unità</label><select id="mU"><option>pz</option><option>m</option><option>kg</option><option>conf</option><option>l</option></select></div></div>
   <div class="mact"><button class="btn o" onclick="closeM()">Annulla</button><button class="btn" onclick="saveM()">Salva</button></div>`);
 }
+function daCatalogo(){const k=$('mC').value.trim();const x=db.catalogo[k];if(x){$('mN').value=x.nome;if(x.um)$('mU').value=x.um;$('catMsg').textContent='✓ Trovato in anagrafica'}else $('catMsg').textContent=k?'Codice nuovo: verrà ricordato':''}
 function saveM(){const n=$('mN').value.trim()||$('mC').value.trim();if(!n){toast('Inserisci il materiale');return}
+  const k=$('mC').value.trim();if(k){db.catalogo[k]={nome:n,um:$('mU').value}}
   get(curId).materiali.push({id:uid(),nome:n,codice:$('mC').value.trim(),qta:$('mQ').value,um:$('mU').value});save();closeM();renderDetail();toast('Materiale aggiunto')}
 function delM(mid){if(!confirm('Eliminare questo materiale?'))return;const c=get(curId);c.materiali=c.materiali.filter(x=>x.id!==mid);save();renderDetail()}
 
@@ -485,6 +566,7 @@ async function report(id){
   ${c.checklist.length?`<h3>Fasi</h3><table>${c.checklist.map(f=>`<tr><td style="width:8%;text-align:center">${f.ok?'☑':'☐'}</td><td>${esc(f.t)}</td><td style="width:22%">${f.quando?fData(f.quando):''}</td></tr>`).join('')}</table>`:''}
   <h3>Lavori svolti</h3>${c.lavori.length?`<table><tr><th>Data</th><th>Orario</th><th>Ore</th><th>Descrizione</th></tr>${[...c.lavori].sort((a,b)=>(a.data+a.inizio).localeCompare(b.data+b.inizio)).map(l=>`<tr><td>${fData(l.data)}</td><td>${l.inizio?l.inizio+'–'+l.fine:''}</td><td>${fOre(l.ore)}</td><td>${esc(l.descrizione)}</td></tr>`).join('')}<tr><th colspan="2">Totale</th><th>${fOre(tot)}</th><th></th></tr></table>`:'<p>Nessun lavoro registrato.</p>'}
   ${c.materiali.length?`<h3>Materiali</h3><table><tr><th>Codice</th><th>Materiale</th><th>Q.tà</th></tr>${c.materiali.map(m=>`<tr><td>${esc(m.codice)}</td><td>${esc(m.nome)}</td><td>${esc(m.qta)} ${esc(m.um)}</td></tr>`).join('')}</table>`:''}
+  ${c.problemi.length?`<h3>Problemi / anomalie</h3><table><tr><th>Data</th><th>Problema</th><th>Esito</th></tr>${c.problemi.map(p=>`<tr><td>${fData(dKey(new Date(p.ts)))}</td><td>${esc(p.testo)}</td><td>${p.risolto?'Risolto '+fData(p.quando)+(p.soluzione?': '+esc(p.soluzione):''):'<b>Aperto</b>'}</td></tr>`).join('')}</table>`:''}
   ${c.note?`<h3>Note</h3><p style="white-space:pre-wrap">${esc(c.note)}</p>`:''}
   ${fotos.length?`<h3>Foto</h3><div class="pf">${fotos.map(f=>`<div><img src="${f.data}">${f.nota?`<div style="font-size:8pt">${esc(f.nota)}</div>`:''}</div>`).join('')}</div>`:''}
   <div class="firma"><div>Firma tecnico</div><div>Firma responsabile</div></div>
@@ -502,16 +584,160 @@ function stampaRiep(){
 function stampa(){const imgs=[...$('print').querySelectorAll('img')];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>window.print(),150))}
 addEventListener('afterprint',()=>{$('print').innerHTML=''});
 
+/* ================= PROBLEMI ================= */
+function formP(){
+  modal(`<h2>⚠ Segnala problema</h2>
+  <div class="sel"><button style="--c:var(--rosso)" class="on" data-t="guasto" onclick="selTipo(this)">Guasto / anomalia</button><button style="--c:var(--pausa)" data-t="mancante" onclick="selTipo(this)">Manca materiale</button><button style="--c:var(--dafare)" data-t="attesa" onclick="selTipo(this)">In attesa</button></div>
+  <label>Descrizione</label><div class="tarea"><textarea id="pT" placeholder="Es. manca il morsetto X1:12, cavo danneggiato… (🎤 per dettare)"></textarea>${micBtn('pT')}</div>
+  <label class="sw">Metti la commessa "In pausa"<input type="checkbox" id="pPausa"></label>
+  <div class="mact"><button class="btn o" onclick="closeM()">Annulla</button><button class="btn r" onclick="saveP(false)">Salva</button><button class="btn" onclick="saveP(true)">Salva + 📷</button></div>`);
+}
+function selTipo(b){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function saveP(foto){
+  const t=$('pT').value.trim();if(!t){toast('Descrivi il problema');return}
+  const c=get(curId);const p={id:uid(),tipo:$('modal').querySelector('.sel .on').dataset.t,testo:t,ts:Date.now(),risolto:false};
+  c.problemi.push(p);if($('pPausa').checked&&c.stato!=='fatta'){if(c.timer)chiudiTimer(c,'');c.stato='pausa'}
+  save();closeM();tab='problemi';renderDetail();toast('Problema segnalato');if(foto)setTimeout(()=>fotoPer(p.id),200);
+}
+function risolviP(id){const p=get(curId).problemi.find(x=>x.id===id);const sol=prompt('Come è stato risolto? (facoltativo)','');if(sol===null)return;p.risolto=true;p.soluzione=sol;p.quando=oggi();save();renderDetail();toast('Problema risolto ✓')}
+function riapriP(id){const p=get(curId).problemi.find(x=>x.id===id);p.risolto=false;save();renderDetail()}
+function delP(id){if(!confirm('Eliminare questa segnalazione?'))return;const c=get(curId);c.problemi=c.problemi.filter(x=>x.id!==id);save();renderDetail()}
+
+/* ================= DETTATURA VOCALE ================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function micBtn(id){return SR?`<button type="button" class="mic" id="mic_${id}" onclick="mic('${id}')" title="Detta">🎤</button>`:''}
+function stopMic(){if(rec){try{rec.stop()}catch(e){}rec=null}document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'))}
+function mic(id){
+  if(rec){const was=rec._id;stopMic();if(was===id)return}
+  const ta=$(id),btn=$('mic_'+id);rec=new SR();rec._id=id;rec.lang='it-IT';rec.continuous=true;rec.interimResults=false;
+  const base=()=>ta.value&&!/\s$/.test(ta.value)?' ':'';
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){let t=e.results[i][0].transcript.trim();if(!ta.value)t=t.charAt(0).toUpperCase()+t.slice(1);ta.value+=base()+t;ta.dispatchEvent(new Event('change'))}};
+  rec.onerror=e=>{toast(e.error==='not-allowed'?'Permesso microfono negato':'Dettatura interrotta');stopMic()};
+  rec.onend=()=>{if(rec&&rec._id===id)stopMic()};
+  try{rec.start();btn&&btn.classList.add('on');toast('🎤 Parla… tocca di nuovo per fermare')}catch(e){stopMic()}
+}
+
+/* ================= ETICHETTE QR ================= */
+function libQR(){return window.qrcode?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=res;s.onerror=()=>rej(new Error('rete'));document.head.appendChild(s)})}
+function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function codiceDi(c){if(!c.codice){c.codice=c.numero||('GL-'+c.id.toUpperCase().slice(-6));save()}return c.codice}
+async function etichetta(ids){
+  try{await libQR()}catch(e){toast('Serve internet la prima volta per creare i QR');return}
+  const cs=ids.map(get).filter(Boolean);
+  const one=cs.length===1?cs[0]:null;
+  const lab=c=>`<div class="lab">${qrSvg(codiceDi(c))}<div><div class="n">${esc(c.numero||c.codice)}</div><div class="t">${esc(c.titolo)}</div><div class="c">${esc(c.cliente)}${c.scadenza?'<br>Consegna '+fData(c.scadenza):''}<br>Gestione Lavori · OBTEC</div></div></div>`;
+  modal(`<h2>🏷 Etichett${one?'a':'e'} QR</h2>
+  ${one?`<div class="qrprev">${qrSvg(codiceDi(one))}<div><b style="color:#0b3d91;font-size:18px">${esc(one.numero||one.codice)}</b><div>${esc(one.titolo)}</div><small>Codice: ${esc(one.codice)}</small></div></div>`:`<p>${cs.length} etichette pronte.</p>`}
+  <label>Copie per commessa</label><input type="number" id="qN" value="1" min="1" max="20">
+  <p class="note">Scansionando il QR con il pulsante 📷 si apre la commessa.</p>
+  <div class="mact"><button class="btn o" onclick="closeM()">Chiudi</button><button class="btn" id="qPrint">🖨 Stampa</button></div>`);
+  $('qPrint').onclick=()=>{const n=Math.max(1,Math.min(20,+$('qN').value||1));$('print').innerHTML=`<div class="labels">${cs.flatMap(c=>Array(n).fill(lab(c))).join('')}</div>`;closeM();stampa()};
+}
+function etichetteAttive(){const ids=db.commesse.filter(c=>c.stato!=='fatta').map(c=>c.id);if(!ids.length){toast('Nessuna commessa attiva');return}etichetta(ids)}
+
+/* ================= PROMEMORIA CALENDARIO ================= */
+function promemoria(id){
+  const c=get(id);if(!c.scadenza){toast('Imposta prima la data di consegna');formC(id);return}
+  const d=c.scadenza.replace(/-/g,''),tit=`Consegna ${c.numero||''} ${c.titolo}`.trim(),det=`Commessa ${c.numero||''} – ${c.titolo}${c.cliente?'\nCliente: '+c.cliente:''}\n(Gestione Lavori)`;
+  const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(tit)}&dates=${d}T080000/${d}T083000&details=${encodeURIComponent(det)}`;
+  modal(`<h2>📅 Promemoria consegna</h2><p>Consegna <b>${fData(c.scadenza)}</b> – ${esc(c.titolo)}</p>
+  <div class="menu"><a class="btn" style="display:block;text-decoration:none" href="${g}" target="_blank" onclick="closeM()">📅 Aggiungi a Google Calendar</a>
+  <button class="btn o" onclick="ics('${id}')">📥 Scarica evento (.ics, avviso il giorno prima)</button>
+  <button class="btn o" onclick="closeM()">Chiudi</button></div>
+  <p class="note">Il calendario del telefono ti avviserà anche con l'app chiusa. In più, l'app ti mostra in alto le consegne dei prossimi ${S().giorniAvviso} giorni.</p>`);
+}
+function ics(id){
+  const c=get(id),d=c.scadenza.replace(/-/g,''),e=s=>String(s||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
+  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//OBTEC//Gestione Lavori//IT','BEGIN:VEVENT','UID:'+c.id+'@gestione-lavori','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+   'DTSTART:'+d+'T080000','DTEND:'+d+'T083000','SUMMARY:'+e(`Consegna ${c.numero||''} ${c.titolo}`.trim()),'DESCRIPTION:'+e(`${c.titolo}${c.cliente?'\nCliente: '+c.cliente:''}`),
+   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e('Consegna domani: '+c.titolo),'TRIGGER:-P1D','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  scarica('consegna-'+(c.numero||c.id)+'.ics',t,'text/calendar');closeM();toast('Evento scaricato: aprilo per aggiungerlo')
+}
+
+/* ================= MODELLI ================= */
+function salvaModello(id){
+  const c=get(id);const nome=prompt('Nome del modello:',c.titolo);if(!nome)return;
+  const m={id:uid(),nome:nome.trim(),titolo:c.titolo,descrizione:c.descrizione,cliente:c.cliente,orePreviste:c.orePreviste,fasi:c.checklist.map(f=>f.t),materiali:c.materiali.map(({nome,codice,qta,um})=>({nome,codice,qta,um}))};
+  const ex=db.modelli.findIndex(x=>x.nome.toLowerCase()===m.nome.toLowerCase());
+  if(ex>=0){if(!confirm('Esiste già un modello con questo nome. Lo sostituisco?'))return;m.id=db.modelli[ex].id;db.modelli[ex]=m}else db.modelli.push(m);
+  save();toast('⭐ Modello salvato: '+m.fasi.length+' fasi, '+m.materiali.length+' materiali',2500);
+}
+function usaModello(mid){const m=db.modelli.find(x=>x.id===mid);if(!m)return;
+  $('fT').value=m.titolo||m.nome;$('fDe').value=m.descrizione||'';if(m.orePreviste)$('fO').value=m.orePreviste;if(m.cliente&&!$('fC').value)$('fC').value=m.cliente;
+  toast(`Con ${m.fasi.length} fasi e ${m.materiali.length} materiali`)}
+function gestModelli(){
+  modal(`<h2>⭐ Modelli di commessa</h2>${db.modelli.length?db.modelli.map(m=>`<div class="item"><div class="x"><b>${esc(m.nome)}</b><br><small>${m.fasi.length} fasi · ${m.materiali.length} materiali${m.orePreviste?' · '+m.orePreviste+' h previste':''}</small></div><button class="ib r" onclick="delModello('${m.id}')">🗑</button></div>`).join(''):'<p class="note">Nessun modello. Apri una commessa → ℹ️ Info → "Salva come modello".</p>'}
+  <div class="mact"><button class="btn o" onclick="closeM()">Chiudi</button></div>`)}
+function delModello(id){if(!confirm('Eliminare il modello?'))return;db.modelli=db.modelli.filter(x=>x.id!==id);save();gestModelli()}
+
+/* ================= ANAGRAFICA MATERIALI (Inventario) ================= */
+function gestCatalogo(){
+  const n=Object.keys(db.catalogo).length;
+  modal(`<h2>📦 Anagrafica materiali</h2><p><b>${n}</b> codici in anagrafica.</p>
+  <p class="note">Quando scansioni o scrivi un codice materiale, il nome si compila da solo. I materiali che inserisci vengono ricordati automaticamente.</p>
+  <p class="note">Per usare i materiali dell'app <b>Inventario</b>: esporta da lì il file (CSV o JSON) e importalo qui. Vengono riconosciute colonne come <i>codice / barcode / EAN</i> e <i>descrizione / nome / articolo</i>.</p>
+  <div class="menu"><button class="btn" onclick="$('catIn').click()">📥 Importa da Inventario (CSV / JSON)</button>
+  ${n?`<button class="btn r" onclick="if(confirm('Svuotare l\\'anagrafica?')){db.catalogo={};save();gestCatalogo()}">🗑 Svuota anagrafica</button>`:''}
+  <button class="btn o" onclick="closeM()">Chiudi</button></div>`)}
+$('catIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const n=importaCatalogo(r.result,f.name);save();toast(n?`✓ Importati ${n} materiali`:'Nessun materiale riconosciuto nel file',2600);gestCatalogo()}catch(x){toast('File non riconosciuto')}};r.readAsText(f);e.target.value=''};
+function importaCatalogo(txt,nome){
+  const KC=/^(codice|cod|code|barcode|ean|codice ?a ?barre|sku|articolo ?cod.*|id)$/i, KN=/^(descrizione|desc|nome|name|articolo|prodotto|materiale|item)$/i, KU=/^(um|u\.?m\.?|unit[aà]|unit)$/i;
+  let rows=[];
+  if(/^\s*[\[{]/.test(txt)){
+    const j=JSON.parse(txt);const trova=o=>{if(Array.isArray(o)&&o.length&&typeof o[0]==='object')return o;if(o&&typeof o==='object'){for(const v of Object.values(o)){const r=trova(v);if(r)return r}}return null};
+    rows=trova(j)||[];
+  }else{
+    const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());const sep=[';','\t',','].sort((a,b)=>lines[0].split(b).length-lines[0].split(a).length)[0];
+    const split=l=>{const out=[];let cur='',q=false;for(const ch of l){if(ch==='"'){q=!q}else if(ch===sep&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(x=>x.trim())};
+    const h=split(lines[0]);rows=lines.slice(1).map(l=>{const v=split(l);const o={};h.forEach((k,i)=>o[k]=v[i]);return o});
+  }
+  let n=0;
+  rows.forEach(o=>{const ks=Object.keys(o);const kc=ks.find(k=>KC.test(k.trim()))||ks.find(k=>/cod|bar|ean/i.test(k));const kn=ks.find(k=>KN.test(k.trim()))||ks.find(k=>/desc|nom|art/i.test(k)&&k!==kc);const ku=ks.find(k=>KU.test(k.trim()));
+    const c=kc&&String(o[kc]??'').trim(),nm=kn&&String(o[kn]??'').trim();if(c&&nm){db.catalogo[c]={nome:nm,um:ku&&['pz','m','kg','conf','l'].includes(String(o[ku]).toLowerCase())?String(o[ku]).toLowerCase():'pz'};n++}});
+  return n;
+}
+
+/* ================= STATISTICHE ================= */
+let sMese=null;
+function renderStat(){
+  view='stat';clearInterval(tick);$('fab').style.display='none';$('fabScan').style.display='none';sMese=sMese||oggi().slice(0,7);
+  header(`<button class="back" onclick="renderList()">‹ Commesse</button><div class="hrow"><div><div class="sub">BY OBTEC</div><h1>Statistiche</h1></div></div>`);
+  const [y,m]=sMese.split('-').map(Number);const nd=new Date(y,m,0).getDate();
+  const perG=Array(nd).fill(0),perC={};
+  db.commesse.forEach(c=>c.lavori.forEach(l=>{if(l.data.slice(0,7)===sMese){const g=+l.data.slice(8)-1;perG[g]+=+l.ore||0;perC[c.id]=(perC[c.id]||0)+(+l.ore||0)}}));
+  const tot=perG.reduce((a,b)=>a+b,0),gLav=perG.filter(x=>x>0).length;
+  const chiuse=db.commesse.filter(c=>c.stato==='fatta'&&c.chiusa&&c.chiusa.slice(0,7)===sMese);
+  const media=chiuse.length?chiuse.reduce((a,c)=>a+oreTot(c),0)/chiuse.length:0;
+  const conPrev=chiuse.filter(c=>+c.orePreviste>0),sfor=conPrev.filter(c=>oreTot(c)>+c.orePreviste);
+  const prob=db.commesse.reduce((a,c)=>a+c.problemi.filter(p=>dKey(new Date(p.ts)).slice(0,7)===sMese).length,0);
+  const max=Math.max(...perG,1);const mesi=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  $('main').innerHTML=`
+  <div class="nav"><button class="btn o" onclick="spostaM(-1)">‹</button><div style="flex:1;text-align:center;font-weight:800;font-size:17px">${mesi[m-1]} ${y}</div><button class="btn o" onclick="spostaM(1)">›</button></div>
+  <div class="kpis"><div class="box"><span class="note">Ore sulle commesse</span><b>${fOre(tot)}</b><span class="note">${gLav} giorni lavorati</span></div>
+  <div class="box"><span class="note">Commesse chiuse</span><b>${chiuse.length}</b><span class="note">media ${fOre(media)} l'una</span></div>
+  <div class="box"><span class="note">Ore previste sforate</span><b class="${sfor.length?'neg':''}">${sfor.length}${conPrev.length?' / '+conPrev.length:''}</b><span class="note">commesse chiuse</span></div>
+  <div class="box"><span class="note">Problemi segnalati</span><b>${prob}</b><span class="note">nel mese</span></div></div>
+  <div class="box"><b>Ore al giorno</b><div class="cols">${perG.map((h,i)=>`<div title="${i+1}: ${fOre(h)}" style="height:${h/max*100}%;${h?'':'opacity:.25'}"></div>`).join('')}</div><div style="display:flex;justify-content:space-between" class="note"><span>1</span><span>${Math.ceil(nd/2)}</span><span>${nd}</span></div></div>
+  <div class="box"><b>Commesse del mese</b>${Object.keys(perC).length?`<table class="t" style="margin-top:6px">${Object.entries(perC).sort((a,b)=>b[1]-a[1]).map(([id,h])=>{const c=get(id);const p=+c.orePreviste;return `<tr onclick="openC('${id}')"><td><b>${esc(c.numero)||'—'}</b> ${esc(c.titolo)}<br><small class="note">${STATI[c.stato].t}${p?` · tot ${fOre(oreTot(c))} / ${fOre(p)}`:''}</small></td><td class="n">${fOre(h)}</td></tr>`}).join('')}</table>`:'<div class="empty" style="padding:16px">Nessun lavoro nel mese</div>'}</div>
+  ${sfor.length?`<div class="box"><b>Sforamenti</b>${sfor.map(c=>`<div style="padding:6px 0;font-size:14px" onclick="openC('${c.id}')">${esc(c.numero||c.titolo)}: <span class="neg">+${fOre(oreTot(c)-c.orePreviste)}</span> (${fOre(oreTot(c))} su ${fOre(+c.orePreviste)})</div>`).join('')}</div>`:''}`;
+}
+function spostaM(n){const[y,m]=sMese.split('-').map(Number);const d=new Date(y,m-1+n,1);sMese=d.getFullYear()+'-'+p2(d.getMonth()+1);renderStat()}
+
 /* ================= MENU / IMPOSTAZIONI / BACKUP ================= */
 function menu(){
   modal(`<h2>Menu</h2><div class="menu">
   <button class="btn o" onclick="closeM();renderRiep()">📊 Riepilogo giorno / settimana</button>
-  <button class="btn o" onclick="impostazioni()">⚙️ Impostazioni (turno, pausa, tema)</button>
-  <button class="btn" onclick="backup()">💾 Salva backup (con foto)</button>
+  <button class="btn o" onclick="closeM();renderStat()">📈 Statistiche mensili</button>
+  <button class="btn o" onclick="gestModelli()">⭐ Modelli di commessa</button>
+  <button class="btn o" onclick="gestCatalogo()">📦 Anagrafica materiali / Inventario</button>
+  <button class="btn o" onclick="etichetteAttive()">🏷 Etichette QR di tutte le commesse attive</button>
+  <button class="btn o" onclick="impostazioni()">⚙️ Impostazioni</button>
+  <button class="btn" onclick="backup()">💾 Salva backup (con foto e schemi)</button>
+  ${navigator.canShare?`<button class="btn o" onclick="backup(true)">📤 Invia backup (Drive, WhatsApp, email…)</button>`:''}
   <button class="btn o" onclick="$('fileIn').click()">📂 Ripristina backup</button>
   <button class="btn o" onclick="csv()">📊 Esporta lavori per Excel (.csv)</button>
   <button class="btn o" onclick="closeM()">Chiudi</button></div>
-  <p class="note">I dati restano salvati su questo telefono. Fai un backup ogni tanto per non perderli.</p>`);
+  <p class="note">I dati restano su questo telefono. ${S().lastBackup?'Ultimo backup: '+new Date(S().lastBackup).toLocaleDateString('it-IT')+'.':'Non hai ancora fatto un backup.'}</p>`);
 }
 function impostazioni(){
   const s=S();
@@ -521,18 +747,30 @@ function impostazioni(){
   <label>Fine turno</label><input type="time" id="sF" value="${s.fineTurno}">
   <div class="row"><div><label>Pausa pranzo da</label><input type="time" id="sPi" value="${s.pausaIn}"></div><div><label>a</label><input type="time" id="sPf" value="${s.pausaFin}"></div></div>
   <p class="note">Durante la pausa il timer non conta il tempo. Lascia vuoto se non vuoi la pausa automatica.</p>
+  <div class="row"><div><label>Avvisa consegne entro (giorni)</label><input type="number" min="0" max="30" id="sG" value="${s.giorniAvviso}"></div>
+  <div><label>Ricorda backup ogni (giorni)</label><input type="number" min="0" max="90" id="sB" value="${s.backupGiorni}"></div></div>
+  <p class="note">Metti 0 per non ricevere il promemoria del backup.</p>
   <label>Tema</label><select id="sT"><option value="auto">Automatico (come il telefono)</option><option value="chiaro" ${s.tema==='chiaro'?'selected':''}>Chiaro</option><option value="scuro" ${s.tema==='scuro'?'selected':''}>Scuro</option></select>
   <div class="mact"><button class="btn o" onclick="closeM()">Annulla</button><button class="btn" onclick="saveImp()">Salva</button></div>`);
 }
-function saveImp(){const s=S();s.nome=$('sN').value.trim();s.autoStop=$('sA').checked;s.fineTurno=$('sF').value;s.pausaIn=$('sPi').value;s.pausaFin=$('sPf').value;s.tema=$('sT').value;
-  if((s.pausaIn&&!s.pausaFin)||(!s.pausaIn&&s.pausaFin)){toast('Inserisci inizio e fine della pausa');return}
-  save();applyTheme();closeM();toast('Impostazioni salvate');checkAuto();(view==='detail'?renderDetail:view==='riep'?renderRiep:renderList)()}
+function rerender(){(view==='detail'?renderDetail:view==='riep'?renderRiep:view==='stat'?renderStat:renderList)()}
+function saveImp(){const s=S();
+  if((!!$('sPi').value)!==(!!$('sPf').value)){toast('Inserisci inizio e fine della pausa');return}
+  s.nome=$('sN').value.trim();s.autoStop=$('sA').checked;s.fineTurno=$('sF').value;s.pausaIn=$('sPi').value;s.pausaFin=$('sPf').value;s.tema=$('sT').value;s.giorniAvviso=+$('sG').value||0;s.backupGiorni=+$('sB').value||0;
+  save();applyTheme();closeM();toast('Impostazioni salvate');checkAuto();rerender()}
 function scarica(nome,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();a.remove()}
-async function backup(){let foto=[];try{foto=await fotoTutte()}catch(e){}scarica('gestione-lavori-backup-'+oggi()+'.json',JSON.stringify({...db,foto}),'application/json');closeM();toast('Backup scaricato ('+foto.length+' foto)')}
+async function backup(condividi){
+  toast('Preparo il backup…');let foto=[],doc=[];try{foto=await fotoTutte();doc=await docTutti()}catch(e){}
+  const nome='gestione-lavori-backup-'+oggi()+'.json';
+  S().lastBackup=Date.now();const txt=JSON.stringify({...db,foto,doc});
+  if(condividi){const f=new File([txt],nome,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Backup Gestione Lavori'});save();closeM();toast('Backup inviato');rerender();return}catch(e){if(e.name==='AbortError'){S().lastBackup=null;return}}}}
+  scarica(nome,txt,'application/json');save();closeM();toast(`Backup scaricato (${foto.length} foto, ${doc.length} file)`,2500);rerender();
+}
 $('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.commesse))throw 0;
-  if(!confirm(`Ripristinare ${d.commesse.length} commesse${d.foto?' e '+d.foto.length+' foto':''}? I dati attuali verranno sostituiti.`))return;
-  const foto=d.foto||[];delete d.foto;localStorage.setItem(KEY,JSON.stringify(d));db=load();
-  try{const old=await fotoTutte();for(const x of old)await fotoDel(x.id);for(const x of foto)await fotoPut(x)}catch(e){toast('Foto non ripristinate')}
+  if(!confirm(`Ripristinare ${d.commesse.length} commesse${d.foto?', '+d.foto.length+' foto':''}${d.doc?', '+d.doc.length+' file':''}? I dati attuali verranno sostituiti.`))return;
+  const foto=d.foto||[],doc=d.doc||[];delete d.foto;delete d.doc;localStorage.setItem(KEY,JSON.stringify(d));db=load();
+  try{for(const x of await fotoTutte())await fotoDel(x.id);for(const x of foto)await fotoPut(x);for(const x of await docTutti())await docDel(x.id);for(const x of doc)await docPut(x)}catch(e){toast('Foto/file non ripristinati')}
   save();applyTheme();closeM();renderList();toast('Backup ripristinato')}catch(x){toast('File non valido')}};r.readAsText(f);e.target.value=''};
 function csv(){
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
@@ -544,7 +782,7 @@ function csv(){
 /* ================= AVVIO ================= */
 $('fab').onclick=()=>formC();
 $('fabScan').onclick=scanHome;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('ov').classList.contains('show')){checkAuto();(view==='detail'?renderDetail:view==='riep'?renderRiep:renderList)()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('ov').classList.contains('show')){checkAuto();rerender()}});
 applyTheme();checkAuto();renderList();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
