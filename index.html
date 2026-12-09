@@ -11,26 +11,29 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
-:root{--blu:#0b3d91;--blu2:#1565d8;--bg:#eef2f8;--card:#fff;--txt:#1b2333;--mut:#6b778c;--bor:#d9e0ec;
+:root{--blu:#0b3d91;--blu2:#1565d8;--bg:#eef2f8;--card:#fff;--txt:#1b2333;--mut:#6b778c;--bor:#d9e0ec;--in:#fff;--soft:#f4f7fc;
 --dafare:#6b778c;--incorso:#1565d8;--pausa:#e08a00;--fatta:#1e9e5a;--rosso:#d33b3b}
+[data-theme=dark]{--bg:#0d1420;--card:#172131;--txt:#e6ebf3;--mut:#93a0b5;--bor:#2a3850;--in:#111a28;--soft:#1d2a3e;--blu:#5b9bff;--dafare:#8793a8;color-scheme:dark}
+[data-theme=dark] header{background:linear-gradient(135deg,#0a2a63,#0f4aa6)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:90px}
-header{background:linear-gradient(135deg,var(--blu),var(--blu2));color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header{background:linear-gradient(135deg,#0b3d91,#1565d8);color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .hrow{display:flex;align-items:center;gap:10px}
-.logo{width:38px;height:38px;border-radius:10px;background:#fff;color:var(--blu);display:grid;place-items:center;font-weight:900;font-size:13px;letter-spacing:-.5px}
+.logo{width:38px;height:38px;border-radius:10px;background:#fff;color:#0b3d91;display:grid;place-items:center;font-weight:900;font-size:13px}
 h1{font-size:19px;margin:0;line-height:1.1}
 .sub{font-size:11px;opacity:.85;letter-spacing:1px}
-.hbtn{margin-left:auto;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:20px;width:40px;height:40px;border-radius:10px}
+.hbtn{background:rgba(255,255,255,.18);border:0;color:#fff;font-size:19px;width:40px;height:40px;border-radius:10px;flex:none}
+.ml{margin-left:auto}
 main{padding:14px;max-width:760px;margin:0 auto}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .stat{background:var(--card);border-radius:12px;padding:10px 6px;text-align:center;border-top:4px solid var(--c)}
 .stat b{display:block;font-size:20px}.stat span{font-size:10.5px;color:var(--mut)}
-.search{width:100%;padding:12px 14px;border:1px solid var(--bor);border-radius:12px;font-size:15px;background:#fff}
+.today{background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.search{width:100%;padding:12px 14px;border:1px solid var(--bor);border-radius:12px;font-size:15px;background:var(--in);color:var(--txt)}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 12px;padding-bottom:2px}
-.chip{border:1px solid var(--bor);background:#fff;padding:7px 12px;border-radius:20px;font-size:13px;white-space:nowrap;color:var(--txt)}
-.chip.on{background:var(--blu);color:#fff;border-color:var(--blu)}
-.card{background:var(--card);border-radius:14px;padding:13px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:5px solid var(--c,#ccc)}
-.card.click{cursor:pointer}
+.chip{border:1px solid var(--bor);background:var(--card);padding:7px 12px;border-radius:20px;font-size:13px;white-space:nowrap;color:var(--txt)}
+.chip.on{background:var(--blu2);color:#fff;border-color:var(--blu2)}
+.card{background:var(--card);border-radius:14px;padding:13px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:5px solid var(--c,#ccc);cursor:pointer}
 .ctop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .num{font-weight:800;color:var(--blu);font-size:13px}
 .tit{font-weight:700;font-size:16px;margin:2px 0}
@@ -38,128 +41,270 @@ main{padding:14px;max-width:760px;margin:0 auto}
 .badge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;color:#fff;background:var(--c);white-space:nowrap}
 .live{color:var(--rosso);font-weight:700;animation:bl 1.2s infinite}
 @keyframes bl{50%{opacity:.4}}
+.bar{height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--fatta);border-radius:6px}
+.bar i.over{background:var(--rosso)}.bar i.warn{background:var(--pausa)}
 .fab{position:fixed;right:18px;bottom:22px;width:60px;height:60px;border-radius:50%;background:var(--blu2);color:#fff;font-size:32px;border:0;box-shadow:0 4px 14px rgba(21,101,216,.5);z-index:6}
-.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.fab2{right:88px;width:52px;height:52px;bottom:26px;font-size:22px;background:#0b3d91}
+.empty{text-align:center;color:var(--mut);padding:34px 10px}
 .back{background:none;border:0;color:#fff;font-size:15px;padding:0;margin-bottom:6px}
-.timerbox{background:var(--card);border-radius:14px;padding:16px;text-align:center;margin-bottom:12px}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.timerbox{text-align:center}
 .clock{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}
-.btn{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;color:#fff;background:var(--blu2)}
-.btn.g{background:var(--fatta)}.btn.r{background:var(--rosso)}.btn.o{background:#fff;color:var(--blu);border:1px solid var(--bor)}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;color:#fff;background:var(--blu2);font-family:inherit}
+.btn.g{background:var(--fatta)}.btn.r{background:var(--rosso)}.btn.o{background:var(--card);color:var(--blu);border:1px solid var(--bor)}
+.btn.s{padding:8px 12px;font-size:13.5px}
 .btn.full{width:100%}
 .row{display:flex;gap:8px}.row>*{flex:1}
-.tabs{display:flex;background:#fff;border-radius:12px;padding:4px;margin-bottom:10px}
-.tab{flex:1;border:0;background:none;padding:10px 4px;border-radius:9px;font-weight:600;color:var(--mut);font-size:14px}
-.tab.on{background:var(--blu);color:#fff}
-.item{background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
-.item .x{flex:1}.item small{color:var(--mut)}
-.del{background:none;border:0;color:var(--rosso);font-size:18px;padding:2px 6px}
+.tabs{display:flex;background:var(--card);border-radius:12px;padding:4px;margin-bottom:10px;overflow-x:auto}
+.tab{flex:1;border:0;background:none;padding:9px 6px;border-radius:9px;font-weight:600;color:var(--mut);font-size:13px;white-space:nowrap;font-family:inherit}
+.tab.on{background:var(--blu2);color:#fff}
+.item{background:var(--card);border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.item .x{flex:1;min-width:0}.item small{color:var(--mut)}
+.ib{background:none;border:0;color:var(--mut);font-size:18px;padding:2px 6px}
+.ib.r{color:var(--rosso)}
 .tot{font-weight:800;color:var(--blu);text-align:right;margin:4px 2px 10px}
-.info{background:#fff;border-radius:14px;padding:13px 14px;margin-bottom:12px;font-size:14px}
-.info p{margin:4px 0}
-.sel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.sel button{flex:1;min-width:70px;border:2px solid var(--c);background:#fff;color:var(--c);border-radius:10px;padding:8px 4px;font-weight:700;font-size:12.5px}
+.info p{margin:4px 0;font-size:14px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.sel button{flex:1;min-width:70px;border:2px solid var(--c);background:var(--card);color:var(--c);border-radius:10px;padding:8px 4px;font-weight:700;font-size:12.5px;font-family:inherit}
 .sel button.on{background:var(--c);color:#fff}
+.chk{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px 13px;margin-bottom:8px}
+.chk input{width:24px;height:24px;flex:none;accent-color:var(--fatta)}
+.chk.ok span{text-decoration:line-through;color:var(--mut)}
+.chk span{flex:1}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer;background:var(--soft)}
+.viewer img{width:100%;border-radius:12px;max-height:60vh;object-fit:contain;background:#000}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t td,table.t th{padding:8px 6px;border-bottom:1px solid var(--bor);text-align:left}
+table.t th{color:var(--mut);font-size:12px;font-weight:600}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--rosso);font-weight:700}.pos{color:var(--fatta);font-weight:700}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:700;color:var(--mut);font-family:inherit;font-size:14px}
+.seg button.on{background:var(--blu2);color:#fff}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.nav input{flex:1;text-align:center}
+.nav button{flex:none;width:46px}
+.big{font-size:26px;font-weight:800}
+.note{font-size:12.5px;color:var(--mut)}
 /* modal */
-.ov{position:fixed;inset:0;background:rgba(10,20,40,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov{position:fixed;inset:0;background:rgba(10,20,40,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .ov.show{display:flex}
-.modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.modal{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .modal h2{margin:0 0 12px;font-size:18px;color:var(--blu)}
 label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin:10px 0 4px}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bor);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--txt)}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bor);border-radius:10px;font-size:16px;font-family:inherit;background:var(--in);color:var(--txt)}
 textarea{min-height:80px;resize:vertical}
 .mact{display:flex;gap:8px;margin-top:16px}.mact .btn{flex:1}
 .menu .btn{display:block;width:100%;margin-bottom:8px;text-align:left}
-.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;z-index:30;pointer-events:none}
+.inl{display:flex;gap:6px}.inl input{flex:1}.inl .btn{flex:none}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;font-size:14.5px;font-weight:600;color:var(--txt)}
+.sw input{width:24px;height:24px;flex:none}
+#scanBox{width:100%;border-radius:12px;overflow:hidden;background:#000;min-height:220px;position:relative}
+#scanBox video{width:100%;display:block}
+.aim{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:3px solid #4cff8a;border-radius:10px;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;z-index:40;pointer-events:none;text-align:center;max-width:90%}
 .toast.show{opacity:1}
 footer{text-align:center;font-size:11px;color:var(--mut);margin-top:20px}
+#print{display:none}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-family:Arial,sans-serif;font-size:11pt;color:#000}
+  #print h1{color:#0b3d91;font-size:18pt;margin:0}
+  #print h3{color:#0b3d91;border-bottom:2px solid #0b3d91;padding-bottom:3px;margin:16px 0 6px;font-size:12pt}
+  #print table{width:100%;border-collapse:collapse}
+  #print td,#print th{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top;font-size:10pt}
+  #print th{background:#e8eef8}
+  #print .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b3d91;padding-bottom:8px}
+  #print .pf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  #print .pf img{width:100%;height:5cm;object-fit:cover;border:1px solid #ccc}
+  #print .foot{margin-top:24px;font-size:9pt;color:#666;text-align:center}
+  #print .firma{margin-top:30px;display:flex;justify-content:space-between}
+  #print .firma div{width:45%;border-top:1px solid #000;padding-top:4px;font-size:9pt}
+  @page{margin:14mm}
+}
 </style>
 </head>
 <body>
 <header id="hdr"></header>
 <main id="main"></main>
+<button class="fab fab2" id="fabScan" title="Scansiona">📷</button>
 <button class="fab" id="fab">+</button>
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
+<div id="print"></div>
 <input type="file" id="fileIn" accept=".json" hidden>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="galIn" accept="image/*" multiple hidden>
 
 <script>
-const KEY='commesse_officina_v1';
+/* ================= DATI ================= */
+const KEY='commesse_officina_v1', ORE_KEY='oreLavoro_ASSI_2026_v1';
 const STATI={dafare:{t:'Da fare',c:'var(--dafare)'},incorso:{t:'In corso',c:'var(--incorso)'},pausa:{t:'In pausa',c:'var(--pausa)'},fatta:{t:'Completata',c:'var(--fatta)'}};
+const FASI_STD=['Preparazione materiale','Montaggio','Cablaggio','Collaudo','Consegna'];
+function oreLavoroDB(){try{return JSON.parse(localStorage.getItem(ORE_KEY))}catch(e){return null}}
+const OL=oreLavoroDB();
+const DEF={fineTurno:(OL&&OL.settings&&OL.settings.stdOut)||'16:30',pausaIn:'',pausaFin:'',autoStop:true,tema:'auto',nome:'ASSI CHRISTOPHE'};
 let db=load(), view='list', curId=null, filtro='attive', cerca='', tab='lavori', tick=null;
+let rMode='giorno', rDate=null;
 
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{commesse:[]}}catch(e){return{commesse:[]}}}
+function load(){
+  let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  d=d||{commesse:[]};d.commesse=d.commesse||[];d.settings={...DEF,...(d.settings||{})};
+  d.commesse.forEach(c=>{c.lavori=c.lavori||[];c.materiali=c.materiali||[];c.checklist=c.checklist||[];c.codice=c.codice||'';if(c.orePreviste==null)c.orePreviste='';c.nFoto=c.nFoto||0});
+  return d;
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Errore salvataggio!')}}
+const S=()=>db.settings;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const oraNow=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const p2=n=>String(n).padStart(2,'0');
+const dKey=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const oggi=()=>dKey(new Date());
+const hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
+const oraNow=()=>hm(new Date());
 const fData=s=>s?s.split('-').reverse().join('/'):'';
-const fOre=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const fOre=h=>{const m=Math.round((h||0)*60);return Math.floor(m/60)+'h '+p2(m%60)+'m'};
+const toMin=t=>{if(!t)return null;const[a,b]=t.split(':').map(Number);return a*60+b};
 const get=id=>db.commesse.find(c=>c.id===id);
 const oreTot=c=>c.lavori.reduce((a,l)=>a+(+l.ore||0),0);
-function diffOre(i,f){if(!i||!f)return 0;const[a,b]=i.split(':').map(Number),[x,y]=f.split(':').map(Number);let m=(x*60+y)-(a*60+b);if(m<0)m+=1440;return m/60}
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+const parseD=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const GG=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+function diffOre(i,f){if(!i||!f)return 0;let m=toMin(f)-toMin(i);if(m<0)m+=1440;return m/60}
+function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||1900)}
 
-/* ---------- LISTA ---------- */
+/* ================= TEMA ================= */
+function applyTheme(){const t=S().tema;const dark=t==='scuro'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light'}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
+
+/* ================= FOTO (IndexedDB) ================= */
+let _idb;
+function idb(){return _idb||(_idb=new Promise((res,rej)=>{const r=indexedDB.open('gestioneLavoriFoto',1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore('foto',{keyPath:'id'});s.createIndex('cid','cid')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function fotoTx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('foto',mode);const st=tx.objectStore('foto');const out=fn(st);tx.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);tx.onerror=()=>rej(tx.error)})}
+const fotoDi=cid=>fotoTx('readonly',st=>st.index('cid').getAll(cid)).then(a=>(a||[]).sort((x,y)=>x.ts-y.ts));
+const fotoTutte=()=>fotoTx('readonly',st=>st.getAll());
+const fotoPut=f=>fotoTx('readwrite',st=>{st.put(f)});
+const fotoDel=id=>fotoTx('readwrite',st=>{st.delete(id)});
+async function fotoDelC(cid){const a=await fotoDi(cid);for(const f of a)await fotoDel(f.id)}
+function comprimi(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1400;let w=im.width,h=im.height;if(Math.max(w,h)>M){const k=M/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);res(cv.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+async function aggiungiFoto(files){
+  const c=get(curId);if(!c||!files.length)return;toast('Salvo le foto…');
+  for(const f of files){try{const data=await comprimi(f);await fotoPut({id:uid(),cid:c.id,data,ts:Date.now(),nota:''});c.nFoto=(c.nFoto||0)+1}catch(e){toast('Foto non leggibile')}}
+  save();toast('Foto salvate');if(view==='detail'&&tab==='foto')renderDetail();
+}
+$('camIn').onchange=e=>{aggiungiFoto([...e.target.files]);e.target.value=''};
+$('galIn').onchange=e=>{aggiungiFoto([...e.target.files]);e.target.value=''};
+async function apriFoto(id){
+  const a=await fotoDi(curId);const f=a.find(x=>x.id===id);if(!f)return;
+  modal(`<div class="viewer"><img src="${f.data}"><label>Nota foto</label><input id="fNota" value="${esc(f.nota)}" placeholder="Es. morsettiera X1 prima del collaudo">
+  <p class="note">${new Date(f.ts).toLocaleString('it-IT')}</p>
+  <div class="mact"><button class="btn r" onclick="eliminaFoto('${id}')">🗑</button><button class="btn o" onclick="closeM()">Chiudi</button><button class="btn" onclick="salvaNotaFoto('${id}')">Salva nota</button></div></div>`);
+}
+async function salvaNotaFoto(id){const a=await fotoDi(curId);const f=a.find(x=>x.id===id);f.nota=$('fNota').value;await fotoPut(f);closeM();toast('Nota salvata')}
+async function eliminaFoto(id){if(!confirm('Eliminare questa foto?'))return;await fotoDel(id);const c=get(curId);c.nFoto=Math.max(0,(c.nFoto||1)-1);save();closeM();renderDetail()}
+
+/* ================= TIMER / TURNO ================= */
+function atTime(ms,hhmm){const d=new Date(ms);const m=toMin(hhmm);d.setHours(Math.floor(m/60),m%60,0,0);return d.getTime()}
+function pausaOverlap(a,b){ // ms di pausa tra a e b
+  const s=S();if(!s.pausaIn||!s.pausaFin||b<=a)return 0;let tot=0;const d=new Date(a);d.setHours(0,0,0,0);
+  for(let day=d.getTime();day<b;day+=86400000){const pi=atTime(day,s.pausaIn),pf=atTime(day,s.pausaFin);if(pf>pi)tot+=Math.max(0,Math.min(b,pf)-Math.max(a,pi))}
+  return tot;
+}
+function fineTs(start){const s=S();if(!s.autoStop||!s.fineTurno)return null;const f=atTime(start,s.fineTurno);return start<f?f:null}
+function inPausa(){const s=S();if(!s.pausaIn||!s.pausaFin)return false;const n=Date.now();return n>=atTime(n,s.pausaIn)&&n<atTime(n,s.pausaFin)}
+function elapsedMs(c){if(!c||!c.timer)return 0;const n=Date.now();return Math.max(0,n-c.timer-pausaOverlap(c.timer,n))}
+function clockStr(c){const s=Math.floor(elapsedMs(c)/1000);return p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)}
+function chiudiTimer(c,desc){
+  let end=Date.now(),auto=false;const f=fineTs(c.timer);if(f&&end>f){end=f;auto=true}
+  const ms=end-c.timer-pausaOverlap(c.timer,end);const st=new Date(c.timer);
+  if(ms>=60000)c.lavori.push({id:uid(),data:dKey(st),inizio:hm(st),fine:hm(new Date(end)),ore:Math.round(ms/36000)/100,descrizione:desc||(auto?'(timer chiuso a fine turno)':'')});
+  c.timer=null;save();return auto;
+}
+function checkAuto(){
+  let n=0;db.commesse.forEach(c=>{if(c.timer){const f=fineTs(c.timer);if(f&&Date.now()>=f){chiudiTimer(c,'(timer chiuso automaticamente a fine turno)');n++}}});
+  if(n){toast('⏹ Timer fermato a fine turno ('+S().fineTurno+')',3000);return true}return false;
+}
+
+/* ================= LISTA ================= */
+function header(h){$('hdr').innerHTML=h}
 function renderList(){
-  view='list';clearInterval(tick);$('fab').style.display='';
-  $('hdr').innerHTML=`<div class="hrow"><div class="logo">OB</div><div><h1>Gestione Lavori</h1><div class="sub">BY OBTEC</div></div><button class="hbtn" onclick="menu()">☰</button></div>`;
+  view='list';clearInterval(tick);$('fab').style.display='';$('fabScan').style.display='';
+  header(`<div class="hrow"><div class="logo">OB</div><div><h1>Gestione Lavori</h1><div class="sub">BY OBTEC</div></div><button class="hbtn ml" onclick="renderRiep()" title="Riepilogo">📊</button><button class="hbtn" onclick="menu()">☰</button></div>`);
   const cnt=k=>db.commesse.filter(c=>c.stato===k).length;
-  let lista=db.commesse.filter(c=>filtro==='tutte'||(filtro==='attive'?c.stato!=='fatta':c.stato===filtro));
-  if(cerca){const q=cerca.toLowerCase();lista=lista.filter(c=>[c.numero,c.cliente,c.titolo,c.descrizione].join(' ').toLowerCase().includes(q))}
-  const ord={incorso:0,pausa:1,dafare:2,fatta:3};
-  lista.sort((a,b)=>(b.timer?1:0)-(a.timer?1:0)||ord[a.stato]-ord[b.stato]||(a.scadenza||'9').localeCompare(b.scadenza||'9'));
   const chips=[['attive','Attive'],['incorso','In corso'],['dafare','Da fare'],['pausa','In pausa'],['fatta','Completate'],['tutte','Tutte']];
+  const oreOggi=db.commesse.reduce((a,c)=>a+c.lavori.filter(l=>l.data===oggi()).reduce((x,l)=>x+(+l.ore||0),0),0)+db.commesse.reduce((a,c)=>a+(c.timer?elapsedMs(c)/3.6e6:0),0);
   $('main').innerHTML=`
   <div class="stats">${Object.entries(STATI).map(([k,s])=>`<div class="stat" style="--c:${s.c}"><b>${cnt(k)}</b><span>${s.t}</span></div>`).join('')}</div>
+  <div class="today" onclick="renderRiep()"><span>📅 Oggi sulle commesse: <b>${fOre(oreOggi)}</b></span><span style="color:var(--blu);font-weight:700">Riepilogo ›</span></div>
   <input class="search" placeholder="🔍 Cerca n° commessa, cliente, lavoro…" value="${esc(cerca)}" oninput="cerca=this.value;drawCards()">
   <div class="chips">${chips.map(([k,t])=>`<button class="chip ${filtro===k?'on':''}" onclick="filtro='${k}';renderList()">${t}</button>`).join('')}</div>
   <div id="cards"></div><footer>Gestione Lavori · by OBTEC</footer>`;
-  window._lista=lista;drawCards();
-  if(db.commesse.some(c=>c.timer)){tick=setInterval(()=>document.querySelectorAll('[data-live]').forEach(e=>e.textContent='⏱ '+clockStr(get(e.dataset.live))),1000)}
+  drawCards();
+  if(db.commesse.some(c=>c.timer))tick=setInterval(()=>{if(checkAuto())return renderList();document.querySelectorAll('[data-live]').forEach(e=>e.textContent='⏱ '+clockStr(get(e.dataset.live)))},1000);
 }
+function barra(c){const p=+c.orePreviste;if(!(p>0))return'';const r=oreTot(c)+(c.timer?elapsedMs(c)/3.6e6:0);const pc=r/p*100;return `<div class="bar"><i class="${pc>100?'over':pc>85?'warn':''}" style="width:${Math.min(100,pc)}%"></i></div>`}
 function drawCards(){
-  let lista=window._lista;
-  if(cerca){const q=cerca.toLowerCase();lista=db.commesse.filter(c=>(filtro==='tutte'||(filtro==='attive'?c.stato!=='fatta':c.stato===filtro))&&[c.numero,c.cliente,c.titolo,c.descrizione].join(' ').toLowerCase().includes(q))}
-  const el=$('cards');if(!el)return;
-  if(!lista.length){el.innerHTML=`<div class="empty">${db.commesse.length?'Nessuna commessa trovata':'Nessuna commessa ancora.<br>Tocca <b>+</b> per aggiungere la prima.'}</div>`;return}
-  const oggiS=oggi();
-  el.innerHTML=lista.map(c=>{const s=STATI[c.stato];const scad=c.scadenza&&c.stato!=='fatta'&&c.scadenza<oggiS;
-    return `<div class="card click" style="--c:${s.c}" onclick="openC('${c.id}')">
+  const el=$('cards');if(!el)return;const q=cerca.toLowerCase();
+  let lista=db.commesse.filter(c=>(filtro==='tutte'||(filtro==='attive'?c.stato!=='fatta':c.stato===filtro))&&(!q||[c.numero,c.cliente,c.titolo,c.descrizione,c.codice].join(' ').toLowerCase().includes(q)));
+  const ord={incorso:0,pausa:1,dafare:2,fatta:3};
+  lista.sort((a,b)=>(b.timer?1:0)-(a.timer?1:0)||ord[a.stato]-ord[b.stato]||(a.priorita==='alta'?0:1)-(b.priorita==='alta'?0:1)||(a.scadenza||'9').localeCompare(b.scadenza||'9'));
+  if(!lista.length){el.innerHTML=`<div class="empty">${db.commesse.length?'Nessuna commessa trovata':'Nessuna commessa ancora.<br>Tocca <b>+</b> per aggiungerne una<br>o <b>📷</b> per scansionare il foglio commessa.'}</div>`;return}
+  const o=oggi();
+  el.innerHTML=lista.map(c=>{const s=STATI[c.stato];const scad=c.scadenza&&c.stato!=='fatta'&&c.scadenza<o;const ck=c.checklist.length;
+    return `<div class="card" style="--c:${s.c}" onclick="openC('${c.id}')">
     <div class="ctop"><div><div class="num">${esc(c.numero)||'—'}</div><div class="tit">${esc(c.titolo)}</div></div><span class="badge" style="--c:${s.c}">${s.t}</span></div>
-    <div class="meta">${c.cliente?`<span>🏭 ${esc(c.cliente)}</span>`:''}<span>⏱ ${fOre(oreTot(c))}</span>${c.scadenza?`<span style="${scad?'color:var(--rosso);font-weight:700':''}">📅 ${fData(c.scadenza)}${scad?' (scaduta)':''}</span>`:''}${c.priorita==='alta'?'<span style="color:var(--rosso);font-weight:700">⚠ Urgente</span>':''}${c.timer?`<span class="live" data-live="${c.id}">⏱ ${clockStr(c)}</span>`:''}</div></div>`}).join('');
+    <div class="meta">${c.cliente?`<span>🏭 ${esc(c.cliente)}</span>`:''}<span>⏱ ${fOre(oreTot(c))}${+c.orePreviste>0?' / '+fOre(+c.orePreviste):''}</span>${ck?`<span>☑ ${c.checklist.filter(x=>x.ok).length}/${ck}</span>`:''}${c.nFoto?`<span>📷 ${c.nFoto}</span>`:''}${c.scadenza?`<span style="${scad?'color:var(--rosso);font-weight:700':''}">📅 ${fData(c.scadenza)}${scad?' (scaduta)':''}</span>`:''}${c.priorita==='alta'?'<span style="color:var(--rosso);font-weight:700">⚠ Urgente</span>':''}${c.timer?`<span class="live" data-live="${c.id}">⏱ ${clockStr(c)}</span>`:''}</div>${barra(c)}</div>`}).join('');
 }
 
-/* ---------- DETTAGLIO ---------- */
-function openC(id){curId=id;tab='lavori';renderDetail()}
-function clockStr(c){if(!c||!c.timer)return'00:00:00';const s=Math.floor((Date.now()-c.timer)/1000);return [s/3600,s%3600/60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')}
-function renderDetail(){
-  view='detail';clearInterval(tick);$('fab').style.display='none';
-  const c=get(curId);if(!c)return renderList();const s=STATI[c.stato];
-  $('hdr').innerHTML=`<button class="back" onclick="renderList()">‹ Commesse</button><div class="hrow"><div><div class="sub">${esc(c.numero)||'SENZA NUMERO'}</div><h1>${esc(c.titolo)}</h1></div><button class="hbtn" onclick="formC('${c.id}')">✎</button></div>`;
-  const tl={lavori:'🛠 Lavori',materiali:'📦 Materiali',info:'ℹ️ Info'};
+/* ================= DETTAGLIO ================= */
+function openC(id){curId=id;tab='lavori';renderDetail();scrollTo(0,0)}
+async function renderDetail(){
+  view='detail';clearInterval(tick);$('fab').style.display='none';$('fabScan').style.display='none';
+  const c=get(curId);if(!c)return renderList();
+  header(`<button class="back" onclick="renderList()">‹ Commesse</button><div class="hrow"><div style="min-width:0"><div class="sub">${esc(c.numero)||'SENZA NUMERO'}${c.cliente?' · '+esc(c.cliente):''}</div><h1>${esc(c.titolo)}</h1></div><button class="hbtn ml" onclick="report('${c.id}')" title="Rapporto PDF">📄</button><button class="hbtn" onclick="formC('${c.id}')">✎</button></div>`);
+  const tl={lavori:'🛠 Lavori',fasi:'☑ Fasi',materiali:'📦 Mat.',foto:'📷 Foto',info:'ℹ️ Info'};
   let body='';
   if(tab==='lavori'){
     body=`<button class="btn o full" onclick="formL()">+ Aggiungi lavoro a mano</button><div class="tot" style="margin-top:10px">Totale: ${fOre(oreTot(c))}</div>`+
-    ([...c.lavori].sort((a,b)=>(b.data+b.inizio).localeCompare(a.data+a.inizio)).map(l=>`<div class="item"><div class="x"><b>${fData(l.data)}</b> <small>${l.inizio&&l.fine?l.inizio+' – '+l.fine:''} · ${fOre(l.ore)}</small><div>${esc(l.descrizione)||'<small>(nessuna descrizione)</small>'}</div></div><button class="del" onclick="formL('${l.id}')">✎</button></div>`).join('')||'<div class="empty">Nessun lavoro registrato</div>');
+    ([...c.lavori].sort((a,b)=>(b.data+b.inizio).localeCompare(a.data+a.inizio)).map(l=>`<div class="item"><div class="x"><b>${GG[parseD(l.data).getDay()]} ${fData(l.data)}</b> <small>${l.inizio&&l.fine?l.inizio+' – '+l.fine+' · ':''}${fOre(l.ore)}</small><div>${esc(l.descrizione)||'<small>(nessuna descrizione)</small>'}</div></div><button class="ib" onclick="formL('${l.id}')">✎</button></div>`).join('')||'<div class="empty">Nessun lavoro registrato</div>');
+  }else if(tab==='fasi'){
+    const ok=c.checklist.filter(x=>x.ok).length,n=c.checklist.length;
+    body=`<div class="inl" style="margin-bottom:10px"><input id="nFase" placeholder="Nuova fase…" onkeydown="if(event.key==='Enter')addFase()"><button class="btn" onclick="addFase()">+</button></div>
+    ${n?`<div class="box" style="padding:10px 14px"><b>${ok}/${n} fasi completate</b><div class="bar"><i style="width:${n?ok/n*100:0}%"></i></div></div>`:`<button class="btn o full" style="margin-bottom:10px" onclick="fasiStd()">⚡ Aggiungi fasi standard</button>`}
+    ${c.checklist.map(f=>`<div class="chk ${f.ok?'ok':''}"><input type="checkbox" ${f.ok?'checked':''} onchange="toggleFase('${f.id}')"><span>${esc(f.t)}${f.quando?`<br><small class="note">✓ ${fData(f.quando)}</small>`:''}</span><button class="ib r" onclick="delFase('${f.id}')">✕</button></div>`).join('')}`;
   }else if(tab==='materiali'){
     body=`<button class="btn o full" onclick="formM()">+ Aggiungi materiale</button><div style="height:10px"></div>`+
-    (c.materiali.map(m=>`<div class="item"><div class="x"><b>${esc(m.nome)}</b><br><small>${esc(m.qta)} ${esc(m.um)}${m.codice?' · Cod. '+esc(m.codice):''}</small></div><button class="del" onclick="delM('${m.id}')">🗑</button></div>`).join('')||'<div class="empty">Nessun materiale</div>');
+    (c.materiali.map(m=>`<div class="item"><div class="x"><b>${esc(m.nome)}</b><br><small>${esc(m.qta)} ${esc(m.um)}${m.codice?' · Cod. '+esc(m.codice):''}</small></div><button class="ib r" onclick="delM('${m.id}')">🗑</button></div>`).join('')||'<div class="empty">Nessun materiale</div>');
+  }else if(tab==='foto'){
+    body=`<div class="row" style="margin-bottom:10px"><button class="btn" onclick="$('camIn').click()">📷 Scatta</button><button class="btn o" onclick="$('galIn').click()">🖼 Galleria</button></div><div class="fotos" id="fotoGrid"><div class="note">Carico…</div></div>`;
   }else{
-    body=`<div class="info">${c.cliente?`<p>🏭 <b>Cliente:</b> ${esc(c.cliente)}</p>`:''}<p>📅 <b>Aperta:</b> ${fData(c.creata)}</p>${c.scadenza?`<p>⏰ <b>Consegna:</b> ${fData(c.scadenza)}</p>`:''}<p>🔺 <b>Priorità:</b> ${c.priorita==='alta'?'Urgente':'Normale'}</p>${c.chiusa?`<p>✅ <b>Completata:</b> ${fData(c.chiusa)}</p>`:''}
+    const p=+c.orePreviste,r=oreTot(c);
+    body=`<div class="box info">${c.codice?`<p>🏷 <b>Codice/QR:</b> ${esc(c.codice)}</p>`:''}<p>📅 <b>Aperta:</b> ${fData(c.creata)}</p>${c.scadenza?`<p>⏰ <b>Consegna:</b> ${fData(c.scadenza)}</p>`:''}<p>🔺 <b>Priorità:</b> ${c.priorita==='alta'?'Urgente':'Normale'}</p>${c.chiusa?`<p>✅ <b>Completata:</b> ${fData(c.chiusa)}</p>`:''}
     ${c.descrizione?`<p style="margin-top:10px;white-space:pre-wrap">${esc(c.descrizione)}</p>`:''}</div>
     <label>Note</label><textarea id="note" placeholder="Appunti, misure, problemi trovati…" onchange="get(curId).note=this.value;save();toast('Note salvate')">${esc(c.note)}</textarea>
-    <div style="height:14px"></div><button class="btn r full" onclick="delC()">🗑 Elimina commessa</button>`;
+    <div style="height:10px"></div><button class="btn o full" onclick="report('${c.id}')">📄 Rapporto PDF / stampa</button>
+    <div style="height:8px"></div><button class="btn r full" onclick="delC()">🗑 Elimina commessa</button>`;
   }
+  const p=+c.orePreviste,r=oreTot(c)+elapsedMs(c)/3.6e6;
   $('main').innerHTML=`
-  <div class="timerbox"><div class="clock" id="clock">${c.timer?clockStr(c):'00:00:00'}</div>
-   <div style="color:var(--mut);font-size:13px;margin:4px 0 12px">${c.timer?'Al lavoro dalle '+new Date(c.timer).toTimeString().slice(0,5):'Timer fermo'}</div>
+  <div class="box timerbox"><div class="clock" id="clock">${clockStr(c)}</div>
+   <div class="note" id="tstat" style="margin:4px 0 12px">${timerInfo(c)}</div>
    ${c.timer?`<button class="btn r full" onclick="stopT()">⏹ STOP e salva lavoro</button>`:`<button class="btn g full" onclick="startT()">▶ INIZIA LAVORO</button>`}</div>
+  ${p>0?`<div class="box" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Ore reali <b id="oreR">${fOre(r)}</b></span><span>Previste <b>${fOre(p)}</b></span></div>${barra(c)}<div class="note" style="margin-top:6px">${r>p?`<span class="neg">Fuori di ${fOre(r-p)}</span>`:`Restano ${fOre(p-r)}`}</div></div>`:''}
   <div class="sel">${Object.entries(STATI).map(([k,v])=>`<button style="--c:${v.c}" class="${c.stato===k?'on':''}" onclick="setStato('${k}')">${v.t}</button>`).join('')}</div>
-  <div class="tabs">${Object.entries(tl).map(([k,t])=>`<button class="tab ${tab===k?'on':''}" onclick="tab='${k}';renderDetail()">${t}</button>`).join('')}</div>
+  <div class="tabs">${Object.entries(tl).map(([k,t])=>`<button class="tab ${tab===k?'on':''}" onclick="tab='${k}';renderDetail()">${t}${k==='foto'&&c.nFoto?' '+c.nFoto:''}</button>`).join('')}</div>
   ${body}`;
-  if(c.timer)tick=setInterval(()=>{const e=$('clock');if(e)e.textContent=clockStr(c)},1000);
+  if(c.timer)tick=setInterval(()=>{if(checkAuto())return renderDetail();const e=$('clock');if(e)e.textContent=clockStr(c);const t=$('tstat');if(t)t.innerHTML=timerInfo(c)},1000);
+  if(tab==='foto'){const a=await fotoDi(c.id);if(c.nFoto!==a.length){c.nFoto=a.length;save()}const g=$('fotoGrid');if(g)g.innerHTML=a.length?a.map(f=>`<img src="${f.data}" onclick="apriFoto('${f.id}')" alt="">`).join(''):'<div class="note" style="grid-column:1/-1;text-align:center;padding:24px">Nessuna foto. Scatta prima e dopo il lavoro!</div>'}
+}
+function timerInfo(c){
+  if(!c.timer)return 'Timer fermo';
+  let t='Al lavoro dalle '+hm(new Date(c.timer));
+  if(inPausa())t='<b style="color:var(--pausa)">☕ In pausa pranzo – il tempo non conta</b>';
+  const f=fineTs(c.timer);if(f)t+=` · stop automatico alle ${S().fineTurno}`;return t;
 }
 function setStato(k){const c=get(curId);c.stato=k;c.chiusa=k==='fatta'?oggi():null;if(k==='fatta'&&c.timer){stopT();return}save();renderDetail()}
 function startT(){
@@ -170,42 +315,43 @@ function startT(){
 }
 function stopT(){
   const c=get(curId);if(!c.timer)return;
-  modal(`<h2>Cosa hai fatto?</h2><p style="color:var(--mut);margin:0">Tempo: <b>${clockStr(c)}</b></p>
+  modal(`<h2>Cosa hai fatto?</h2><p class="note" style="margin:0">Tempo: <b>${clockStr(c)}</b></p>
   <label>Descrizione lavoro svolto</label><textarea id="fD" placeholder="Es. cablaggio quadro, montaggio canaline…"></textarea>
   <div class="mact"><button class="btn o" onclick="closeM()">Continua</button><button class="btn g" onclick="chiudiTimer(get(curId),$('fD').value);closeM();renderDetail();toast('Lavoro salvato')">Salva</button></div>`);
   setTimeout(()=>$('fD').focus(),100);
 }
-function chiudiTimer(c,desc){
-  const st=new Date(c.timer),en=new Date();const hh=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  const ore=(en-st)/3600000;
-  const d=st.getFullYear()+'-'+String(st.getMonth()+1).padStart(2,'0')+'-'+String(st.getDate()).padStart(2,'0');
-  if(ore>=1/60)c.lavori.push({id:uid(),data:d,inizio:hh(st),fine:hh(en),ore:Math.round(ore*100)/100,descrizione:desc});
-  c.timer=null;save();
-}
+/* fasi */
+function addFase(){const v=$('nFase').value.trim();if(!v)return;get(curId).checklist.push({id:uid(),t:v,ok:false});save();renderDetail();setTimeout(()=>$('nFase')&&$('nFase').focus(),50)}
+function fasiStd(){const c=get(curId);FASI_STD.forEach(t=>c.checklist.push({id:uid(),t,ok:false}));save();renderDetail()}
+function toggleFase(id){const c=get(curId);const f=c.checklist.find(x=>x.id===id);f.ok=!f.ok;f.quando=f.ok?oggi():null;save();
+  if(c.checklist.length&&c.checklist.every(x=>x.ok)&&c.stato!=='fatta'){renderDetail();if(confirm('Tutte le fasi completate! Segno la commessa come Completata?'))setStato('fatta')}else renderDetail()}
+function delFase(id){const c=get(curId);c.checklist=c.checklist.filter(x=>x.id!==id);save();renderDetail()}
 
-/* ---------- FORM ---------- */
+/* ================= FORM ================= */
 function modal(h){$('modal').innerHTML=h;$('ov').classList.add('show')}
-function closeM(){$('ov').classList.remove('show')}
+function closeM(){stopScan();$('ov').classList.remove('show')}
 $('ov').onclick=e=>{if(e.target.id==='ov')closeM()};
 
-function formC(id){
-  const c=id?get(id):{numero:'',cliente:'',titolo:'',descrizione:'',scadenza:'',priorita:'normale'};
+function formC(id,pre){
+  const c=id?get(id):{numero:pre||'',codice:pre||'',cliente:'',titolo:'',descrizione:'',scadenza:'',priorita:'normale',orePreviste:''};
   modal(`<h2>${id?'Modifica':'Nuova'} commessa</h2>
-  <label>N° commessa</label><input id="fN" value="${esc(c.numero)}" placeholder="Es. C-2026-145">
+  <label>N° commessa</label><div class="inl"><input id="fN" value="${esc(c.numero)}" placeholder="Es. C-2026-145"><button class="btn o" onclick="scan(v=>{$('fN').value=v;$('fK').value=v},true)">📷</button></div>
   <label>Titolo / lavoro *</label><input id="fT" value="${esc(c.titolo)}" placeholder="Es. Quadro elettrico linea 3">
   <label>Cliente</label><input id="fC" value="${esc(c.cliente)}">
   <div class="row"><div><label>Consegna</label><input type="date" id="fS" value="${c.scadenza||''}"></div>
-  <div><label>Priorità</label><select id="fP"><option value="normale">Normale</option><option value="alta" ${c.priorita==='alta'?'selected':''}>Urgente</option></select></div></div>
+  <div><label>Ore previste</label><input type="number" step="0.5" min="0" id="fO" value="${esc(c.orePreviste)}" placeholder="Es. 16"></div></div>
+  <div class="row"><div><label>Priorità</label><select id="fP"><option value="normale">Normale</option><option value="alta" ${c.priorita==='alta'?'selected':''}>Urgente</option></select></div>
+  <div><label>Codice barcode/QR</label><input id="fK" value="${esc(c.codice)}"></div></div>
   <label>Descrizione</label><textarea id="fDe" placeholder="Dettagli della commessa, disegni, riferimenti…">${esc(c.descrizione)}</textarea>
   <div class="mact"><button class="btn o" onclick="closeM()">Annulla</button><button class="btn" onclick="saveC('${id||''}')">Salva</button></div>`);
 }
 function saveC(id){
   const t=$('fT').value.trim();if(!t){toast('Inserisci il titolo');return}
-  const v={numero:$('fN').value.trim(),titolo:t,cliente:$('fC').value.trim(),scadenza:$('fS').value,priorita:$('fP').value,descrizione:$('fDe').value};
-  if(id){Object.assign(get(id),v)}else{const n={id:uid(),...v,stato:'dafare',creata:oggi(),lavori:[],materiali:[],note:'',timer:null};db.commesse.push(n);curId=n.id}
+  const v={numero:$('fN').value.trim(),titolo:t,cliente:$('fC').value.trim(),scadenza:$('fS').value,priorita:$('fP').value,descrizione:$('fDe').value,orePreviste:$('fO').value,codice:$('fK').value.trim()};
+  if(id){Object.assign(get(id),v)}else{const n={id:uid(),...v,stato:'dafare',creata:oggi(),lavori:[],materiali:[],checklist:[],note:'',timer:null,nFoto:0};db.commesse.push(n);curId=n.id;tab='lavori'}
   save();closeM();renderDetail();toast('Commessa salvata');
 }
-function delC(){const c=get(curId);if(!confirm(`Eliminare la commessa "${c.titolo}" e tutti i suoi lavori?`))return;db.commesse=db.commesse.filter(x=>x.id!==curId);save();renderList();toast('Eliminata')}
+async function delC(){const c=get(curId);if(!confirm(`Eliminare la commessa "${c.titolo}" con lavori e foto?`))return;db.commesse=db.commesse.filter(x=>x.id!==curId);save();try{await fotoDelC(c.id)}catch(e){}renderList();toast('Eliminata')}
 
 function formL(lid){
   const c=get(curId);const l=lid?c.lavori.find(x=>x.id===lid):{data:oggi(),inizio:'',fine:oraNow(),ore:'',descrizione:''};
@@ -216,7 +362,7 @@ function formL(lid){
   <label>Cosa hai fatto</label><textarea id="lT">${esc(l.descrizione)}</textarea>
   <div class="mact">${lid?`<button class="btn r" onclick="delL('${lid}')">🗑</button>`:''}<button class="btn o" onclick="closeM()">Annulla</button><button class="btn" onclick="saveL('${lid||''}')">Salva</button></div>`);
 }
-function calcO(){const o=diffOre($('lI').value,$('lF').value);if(o)$('lO').value=Math.round(o*100)/100}
+function calcO(){const i=$('lI').value,f=$('lF').value;if(!i||!f)return;const d=parseD($('lD').value||oggi()).getTime();const a=d+toMin(i)*60000;let b=d+toMin(f)*60000;if(b<a)b+=86400000;const ms=b-a-pausaOverlap(a,b);$('lO').value=Math.round(ms/36000)/100}
 function saveL(lid){
   const ore=parseFloat($('lO').value);if(!(ore>0)){toast('Inserisci le ore');return}
   const v={data:$('lD').value||oggi(),inizio:$('lI').value,fine:$('lF').value,ore,descrizione:$('lT').value};const c=get(curId);
@@ -225,30 +371,169 @@ function saveL(lid){
 }
 function delL(lid){if(!confirm('Eliminare questo lavoro?'))return;const c=get(curId);c.lavori=c.lavori.filter(x=>x.id!==lid);save();closeM();renderDetail()}
 
-function formM(){
+function formM(pre){
   modal(`<h2>Aggiungi materiale</h2>
+  <label>Codice</label><div class="inl"><input id="mC" value="${esc(pre||'')}" placeholder="Scansiona o scrivi"><button class="btn o" onclick="scan(v=>{$('mC').value=v},true)">📷</button></div>
   <label>Materiale *</label><input id="mN" placeholder="Es. Cavo FG16 3x2.5">
-  <label>Codice (facoltativo)</label><input id="mC">
   <div class="row"><div><label>Quantità</label><input type="number" step="any" id="mQ" value="1"></div>
   <div><label>Unità</label><select id="mU"><option>pz</option><option>m</option><option>kg</option><option>conf</option><option>l</option></select></div></div>
   <div class="mact"><button class="btn o" onclick="closeM()">Annulla</button><button class="btn" onclick="saveM()">Salva</button></div>`);
 }
-function saveM(){const n=$('mN').value.trim();if(!n){toast('Inserisci il materiale');return}
+function saveM(){const n=$('mN').value.trim()||$('mC').value.trim();if(!n){toast('Inserisci il materiale');return}
   get(curId).materiali.push({id:uid(),nome:n,codice:$('mC').value.trim(),qta:$('mQ').value,um:$('mU').value});save();closeM();renderDetail();toast('Materiale aggiunto')}
 function delM(mid){if(!confirm('Eliminare questo materiale?'))return;const c=get(curId);c.materiali=c.materiali.filter(x=>x.id!==mid);save();renderDetail()}
 
-/* ---------- MENU / BACKUP ---------- */
+/* ================= SCANNER BARCODE / QR ================= */
+let scanStream=null,scanLoop=null,h5=null,scanCb=null,scanBack=null;
+function scan(cb,keepForm){
+  scanCb=cb;scanBack=keepForm?$('modal').innerHTML:null;
+  const vals=keepForm?[...$('modal').querySelectorAll('input,select,textarea')].map(e=>e.value):null;scanBack=scanBack&&{html:scanBack,vals};
+  modal(`<h2>📷 Scansiona codice</h2><div id="scanBox"><div class="aim"></div></div>
+  <p class="note" id="scanMsg">Inquadra il barcode o il QR della commessa.</p>
+  <label>Oppure scrivi il codice</label><div class="inl"><input id="scanMan" onkeydown="if(event.key==='Enter')scanOk(this.value)"><button class="btn" onclick="scanOk($('scanMan').value)">OK</button></div>
+  <div class="mact"><button class="btn o" onclick="scanAnnulla()">Annulla</button></div>`);
+  avviaCam();
+}
+async function avviaCam(){
+  const box=$('scanBox');
+  if('BarcodeDetector' in window){
+    try{
+      const det=new BarcodeDetector();
+      scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      const v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.srcObject=scanStream;box.prepend(v);await v.play();
+      scanLoop=setInterval(async()=>{try{const r=await det.detect(v);if(r.length)scanOk(r[0].rawValue)}catch(e){}},250);return;
+    }catch(e){if(e.name==='NotAllowedError'){$('scanMsg').textContent='Permesso fotocamera negato. Scrivi il codice a mano.';return}}
+  }
+  // alternativa: libreria html5-qrcode
+  try{
+    if(!window.Html5Qrcode)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+    if(!$('scanBox'))return;
+    const d=document.createElement('div');d.id='h5r';box.prepend(d);
+    h5=new Html5Qrcode('h5r');await h5.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:150}},t=>scanOk(t),()=>{});
+    box.querySelector('.aim').remove();
+  }catch(e){const m=$('scanMsg');if(m)m.textContent='Fotocamera non disponibile qui. Scrivi il codice a mano.'}
+}
+function stopScan(){clearInterval(scanLoop);scanLoop=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}if(h5){const x=h5;h5=null;x.stop().catch(()=>{}).finally(()=>{try{x.clear()}catch(e){}})}}
+function ripristinaForm(){if(!scanBack)return false;$('modal').innerHTML=scanBack.html;[...$('modal').querySelectorAll('input,select,textarea')].forEach((e,i)=>e.value=scanBack.vals[i]??'');scanBack=null;return true}
+function scanAnnulla(){stopScan();if(!ripristinaForm())closeM()}
+function scanOk(v){
+  v=String(v||'').trim();if(!v)return;stopScan();navigator.vibrate&&navigator.vibrate(80);
+  const cb=scanCb;scanCb=null;
+  if(ripristinaForm()){cb&&cb(v);return}
+  closeM();cb&&cb(v);
+}
+function scanHome(){
+  scan(v=>{
+    const c=db.commesse.find(x=>(x.codice&&x.codice===v)||(x.numero&&x.numero===v));
+    if(c){openC(c.id);toast('Commessa '+(c.numero||c.titolo))}
+    else if(confirm(`Codice "${v}" non trovato.\nCreo una nuova commessa?`))formC(null,v);
+  });
+}
+
+/* ================= RIEPILOGO ================= */
+function oreCartellino(k){ // minuti dal cartellino di Ore Lavoro
+  const o=oreLavoroDB();if(!o||!o.days)return undefined;const d=o.days[k];if(!d||!d.in||!d.out)return null;
+  let m=toMin(d.out)-toMin(d.in);if(m<0)m+=1440;const p=(d.pausa===''||d.pausa==null)?(+(o.settings&&o.settings.pausa)||0):(+d.pausa||0);return Math.max(0,m-p)/60;
+}
+function periodo(){
+  const d=parseD(rDate);if(rMode==='giorno')return[rDate];
+  const dow=(d.getDay()+6)%7;const lun=new Date(d);lun.setDate(d.getDate()-dow);
+  return [...Array(7)].map((_,i)=>{const x=new Date(lun);x.setDate(lun.getDate()+i);return dKey(x)});
+}
+function spostaR(n){const d=parseD(rDate);d.setDate(d.getDate()+(rMode==='giorno'?n:7*n));rDate=dKey(d);renderRiep()}
+function datiRiep(){
+  const giorni=periodo(),set=new Set(giorni),per={},voci=[];
+  db.commesse.forEach(c=>c.lavori.forEach(l=>{if(set.has(l.data)){per[c.id]=(per[c.id]||0)+(+l.ore||0);voci.push({c,l})}}));
+  if(set.has(oggi()))db.commesse.forEach(c=>{if(c.timer){per[c.id]=(per[c.id]||0)+elapsedMs(c)/3.6e6}});
+  const tot=Object.values(per).reduce((a,b)=>a+b,0);
+  const giornata=giorni.map(k=>({k,comm:voci.filter(v=>v.l.data===k).reduce((a,v)=>a+(+v.l.ore||0),0)+(k===oggi()?db.commesse.reduce((a,c)=>a+(c.timer?elapsedMs(c)/3.6e6:0),0):0),cart:oreCartellino(k)}));
+  voci.sort((a,b)=>(a.l.data+a.l.inizio).localeCompare(b.l.data+b.l.inizio));
+  return{giorni,per,voci,tot,giornata};
+}
+function renderRiep(){
+  view='riep';clearInterval(tick);$('fab').style.display='none';$('fabScan').style.display='none';rDate=rDate||oggi();
+  header(`<button class="back" onclick="renderList()">‹ Commesse</button><div class="hrow"><div><div class="sub">BY OBTEC</div><h1>Riepilogo ore</h1></div><button class="hbtn ml" onclick="stampaRiep()" title="Stampa">📄</button></div>`);
+  const R=datiRiep(),g=R.giorni;
+  const cartOk=R.giornata.some(x=>x.cart!==undefined);
+  const titolo=rMode==='giorno'?`${GG[parseD(rDate).getDay()]} ${fData(rDate)}`:`${fData(g[0])} – ${fData(g[6])}`;
+  const cartTot=R.giornata.reduce((a,x)=>a+(x.cart||0),0);
+  $('main').innerHTML=`
+  <div class="seg"><button class="${rMode==='giorno'?'on':''}" onclick="rMode='giorno';renderRiep()">Giorno</button><button class="${rMode==='sett'?'on':''}" onclick="rMode='sett';renderRiep()">Settimana</button></div>
+  <div class="nav"><button class="btn o" onclick="spostaR(-1)">‹</button><input type="date" value="${rDate}" onchange="rDate=this.value||oggi();renderRiep()"><button class="btn o" onclick="spostaR(1)">›</button></div>
+  <div class="box"><div class="note">${titolo}</div><div class="big">${fOre(R.tot)}</div><div class="note">sulle commesse</div>
+  ${cartOk?`<div style="margin-top:8px;font-size:14px">Cartellino (Ore Lavoro): <b>${fOre(cartTot)}</b>${cartTot?` · ${R.tot>=cartTot-0.01?'<span class="pos">tutte assegnate ✓</span>':`<span class="neg">${fOre(cartTot-R.tot)} non assegnate</span>`}`:''}</div>`:''}</div>
+  ${rMode==='sett'?`<div class="box"><table class="t"><tr><th>Giorno</th><th class="n">Commesse</th>${cartOk?'<th class="n">Cartellino</th><th class="n">Diff.</th>':''}</tr>
+   ${R.giornata.map(x=>`<tr onclick="rDate='${x.k}';rMode='giorno';renderRiep()"><td>${GG[parseD(x.k).getDay()]} ${fData(x.k).slice(0,5)}</td><td class="n">${x.comm?fOre(x.comm):'–'}</td>${cartOk?`<td class="n">${x.cart?fOre(x.cart):'–'}</td><td class="n">${x.cart?(x.cart-x.comm>0.01?`<span class="neg">-${fOre(x.cart-x.comm)}</span>`:'<span class="pos">✓</span>'):''}</td>`:''}</tr>`).join('')}</table></div>`:''}
+  <div class="box"><b>Per commessa</b>${Object.keys(R.per).length?`<table class="t" style="margin-top:6px">${Object.entries(R.per).sort((a,b)=>b[1]-a[1]).map(([id,h])=>{const c=get(id);return `<tr onclick="openC('${id}')"><td><b>${esc(c.numero)||'—'}</b> ${esc(c.titolo)}</td><td class="n">${fOre(h)}</td></tr>`}).join('')}</table>`:'<div class="empty" style="padding:16px">Nessun lavoro in questo periodo</div>'}</div>
+  ${R.voci.length?`<div class="box"><b>Dettaglio lavori</b>${R.voci.map(({c,l})=>`<div style="padding:8px 0;border-bottom:1px solid var(--bor);font-size:13.5px"><b>${rMode==='sett'?GG[parseD(l.data).getDay()]+' · ':''}${l.inizio?l.inizio+'–'+l.fine:''}</b> ${fOre(l.ore)} · <span style="color:var(--blu)">${esc(c.numero||c.titolo)}</span><br>${esc(l.descrizione)}</div>`).join('')}</div>`:''}
+  ${cartOk?'':`<p class="note">💡 Le ore del cartellino si vedono qui quando apri Gestione Lavori dallo stesso indirizzo di Ore Lavoro (christophe-2019.github.io) sullo stesso telefono.</p>`}`;
+}
+
+/* ================= STAMPA / PDF ================= */
+async function report(id){
+  const c=get(id);toast('Preparo il rapporto…');let fotos=[];try{fotos=await fotoDi(id)}catch(e){}
+  const tot=oreTot(c),p=+c.orePreviste;
+  $('print').innerHTML=`
+  <div class="ph"><div><h1>Rapporto commessa</h1><div>${esc(c.numero)} – <b>${esc(c.titolo)}</b></div></div><div style="text-align:right;font-weight:900;color:#0b3d91;font-size:16pt">OBTEC<div style="font-size:8pt;font-weight:400;color:#555">Gestione Lavori</div></div></div>
+  <h3>Dati commessa</h3><table>
+  <tr><th style="width:30%">Cliente</th><td>${esc(c.cliente)||'–'}</td></tr>
+  <tr><th>Tecnico</th><td>${esc(S().nome)||'–'}</td></tr>
+  <tr><th>Stato</th><td>${STATI[c.stato].t}${c.chiusa?' il '+fData(c.chiusa):''}</td></tr>
+  <tr><th>Apertura / consegna</th><td>${fData(c.creata)} / ${fData(c.scadenza)||'–'}</td></tr>
+  <tr><th>Ore lavorate</th><td><b>${fOre(tot)}</b>${p>0?` su ${fOre(p)} previste (${tot>p?'oltre di '+fOre(tot-p):'restano '+fOre(p-tot)})`:''}</td></tr>
+  ${c.descrizione?`<tr><th>Descrizione</th><td style="white-space:pre-wrap">${esc(c.descrizione)}</td></tr>`:''}</table>
+  ${c.checklist.length?`<h3>Fasi</h3><table>${c.checklist.map(f=>`<tr><td style="width:8%;text-align:center">${f.ok?'☑':'☐'}</td><td>${esc(f.t)}</td><td style="width:22%">${f.quando?fData(f.quando):''}</td></tr>`).join('')}</table>`:''}
+  <h3>Lavori svolti</h3>${c.lavori.length?`<table><tr><th>Data</th><th>Orario</th><th>Ore</th><th>Descrizione</th></tr>${[...c.lavori].sort((a,b)=>(a.data+a.inizio).localeCompare(b.data+b.inizio)).map(l=>`<tr><td>${fData(l.data)}</td><td>${l.inizio?l.inizio+'–'+l.fine:''}</td><td>${fOre(l.ore)}</td><td>${esc(l.descrizione)}</td></tr>`).join('')}<tr><th colspan="2">Totale</th><th>${fOre(tot)}</th><th></th></tr></table>`:'<p>Nessun lavoro registrato.</p>'}
+  ${c.materiali.length?`<h3>Materiali</h3><table><tr><th>Codice</th><th>Materiale</th><th>Q.tà</th></tr>${c.materiali.map(m=>`<tr><td>${esc(m.codice)}</td><td>${esc(m.nome)}</td><td>${esc(m.qta)} ${esc(m.um)}</td></tr>`).join('')}</table>`:''}
+  ${c.note?`<h3>Note</h3><p style="white-space:pre-wrap">${esc(c.note)}</p>`:''}
+  ${fotos.length?`<h3>Foto</h3><div class="pf">${fotos.map(f=>`<div><img src="${f.data}">${f.nota?`<div style="font-size:8pt">${esc(f.nota)}</div>`:''}</div>`).join('')}</div>`:''}
+  <div class="firma"><div>Firma tecnico</div><div>Firma responsabile</div></div>
+  <div class="foot">Generato il ${new Date().toLocaleString('it-IT')} · Gestione Lavori by OBTEC</div>`;
+  stampa();
+}
+function stampaRiep(){
+  const R=datiRiep(),g=R.giorni;const titolo=rMode==='giorno'?fData(rDate):`${fData(g[0])} – ${fData(g[6])}`;
+  $('print').innerHTML=`<div class="ph"><div><h1>Riepilogo ore</h1><div>${titolo} · ${esc(S().nome)}</div></div><div style="font-weight:900;color:#0b3d91;font-size:16pt">OBTEC</div></div>
+  <h3>Per commessa</h3><table><tr><th>N°</th><th>Commessa</th><th>Ore</th></tr>${Object.entries(R.per).map(([id,h])=>{const c=get(id);return `<tr><td>${esc(c.numero)}</td><td>${esc(c.titolo)}</td><td>${fOre(h)}</td></tr>`}).join('')}<tr><th colspan="2">Totale</th><th>${fOre(R.tot)}</th></tr></table>
+  <h3>Dettaglio</h3><table><tr><th>Data</th><th>Orario</th><th>Ore</th><th>Commessa</th><th>Lavoro</th></tr>${R.voci.map(({c,l})=>`<tr><td>${fData(l.data)}</td><td>${l.inizio?l.inizio+'–'+l.fine:''}</td><td>${fOre(l.ore)}</td><td>${esc(c.numero||c.titolo)}</td><td>${esc(l.descrizione)}</td></tr>`).join('')}</table>
+  <div class="foot">Generato il ${new Date().toLocaleString('it-IT')} · Gestione Lavori by OBTEC</div>`;
+  stampa();
+}
+function stampa(){const imgs=[...$('print').querySelectorAll('img')];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>window.print(),150))}
+addEventListener('afterprint',()=>{$('print').innerHTML=''});
+
+/* ================= MENU / IMPOSTAZIONI / BACKUP ================= */
 function menu(){
   modal(`<h2>Menu</h2><div class="menu">
-  <button class="btn" onclick="backup()">💾 Salva backup (file .json)</button>
+  <button class="btn o" onclick="closeM();renderRiep()">📊 Riepilogo giorno / settimana</button>
+  <button class="btn o" onclick="impostazioni()">⚙️ Impostazioni (turno, pausa, tema)</button>
+  <button class="btn" onclick="backup()">💾 Salva backup (con foto)</button>
   <button class="btn o" onclick="$('fileIn').click()">📂 Ripristina backup</button>
   <button class="btn o" onclick="csv()">📊 Esporta lavori per Excel (.csv)</button>
   <button class="btn o" onclick="closeM()">Chiudi</button></div>
-  <p style="font-size:12px;color:var(--mut)">I dati restano salvati su questo dispositivo. Fai un backup ogni tanto per non perderli.</p>`);
+  <p class="note">I dati restano salvati su questo telefono. Fai un backup ogni tanto per non perderli.</p>`);
 }
+function impostazioni(){
+  const s=S();
+  modal(`<h2>⚙️ Impostazioni</h2>
+  <label>Nome tecnico (per i rapporti)</label><input id="sN" value="${esc(s.nome)}">
+  <label class="sw">Ferma il timer a fine turno<input type="checkbox" id="sA" ${s.autoStop?'checked':''}></label>
+  <label>Fine turno</label><input type="time" id="sF" value="${s.fineTurno}">
+  <div class="row"><div><label>Pausa pranzo da</label><input type="time" id="sPi" value="${s.pausaIn}"></div><div><label>a</label><input type="time" id="sPf" value="${s.pausaFin}"></div></div>
+  <p class="note">Durante la pausa il timer non conta il tempo. Lascia vuoto se non vuoi la pausa automatica.</p>
+  <label>Tema</label><select id="sT"><option value="auto">Automatico (come il telefono)</option><option value="chiaro" ${s.tema==='chiaro'?'selected':''}>Chiaro</option><option value="scuro" ${s.tema==='scuro'?'selected':''}>Scuro</option></select>
+  <div class="mact"><button class="btn o" onclick="closeM()">Annulla</button><button class="btn" onclick="saveImp()">Salva</button></div>`);
+}
+function saveImp(){const s=S();s.nome=$('sN').value.trim();s.autoStop=$('sA').checked;s.fineTurno=$('sF').value;s.pausaIn=$('sPi').value;s.pausaFin=$('sPf').value;s.tema=$('sT').value;
+  if((s.pausaIn&&!s.pausaFin)||(!s.pausaIn&&s.pausaFin)){toast('Inserisci inizio e fine della pausa');return}
+  save();applyTheme();closeM();toast('Impostazioni salvate');checkAuto();(view==='detail'?renderDetail:view==='riep'?renderRiep:renderList)()}
 function scarica(nome,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();a.remove()}
-function backup(){scarica('commesse-backup-'+oggi()+'.json',JSON.stringify(db,null,1),'application/json');closeM();toast('Backup scaricato')}
-$('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.commesse))throw 0;if(!confirm(`Ripristinare ${d.commesse.length} commesse? I dati attuali verranno sostituiti.`))return;db=d;save();closeM();renderList();toast('Backup ripristinato')}catch(x){toast('File non valido')}};r.readAsText(f);e.target.value=''};
+async function backup(){let foto=[];try{foto=await fotoTutte()}catch(e){}scarica('gestione-lavori-backup-'+oggi()+'.json',JSON.stringify({...db,foto}),'application/json');closeM();toast('Backup scaricato ('+foto.length+' foto)')}
+$('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.commesse))throw 0;
+  if(!confirm(`Ripristinare ${d.commesse.length} commesse${d.foto?' e '+d.foto.length+' foto':''}? I dati attuali verranno sostituiti.`))return;
+  const foto=d.foto||[];delete d.foto;localStorage.setItem(KEY,JSON.stringify(d));db=load();
+  try{const old=await fotoTutte();for(const x of old)await fotoDel(x.id);for(const x of foto)await fotoPut(x)}catch(e){toast('Foto non ripristinate')}
+  save();applyTheme();closeM();renderList();toast('Backup ripristinato')}catch(x){toast('File non valido')}};r.readAsText(f);e.target.value=''};
 function csv(){
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   const rows=[['N° commessa','Titolo','Cliente','Stato','Data','Inizio','Fine','Ore','Lavoro svolto']];
@@ -256,9 +541,12 @@ function csv(){
   scarica('lavori-commesse-'+oggi()+'.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\n'),'text/csv');closeM();toast('CSV scaricato');
 }
 
+/* ================= AVVIO ================= */
 $('fab').onclick=()=>formC();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)(view==='detail'?renderDetail:renderList)()});
-renderList();
+$('fabScan').onclick=scanHome;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('ov').classList.contains('show')){checkAuto();(view==='detail'?renderDetail:view==='riep'?renderRiep:renderList)()}});
+applyTheme();checkAuto();renderList();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
